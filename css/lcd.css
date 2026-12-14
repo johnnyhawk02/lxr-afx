@@ -366,7 +366,7 @@ body.learning [data-learn] { outline: 2px dashed var(--ink); outline-offset: 2px
 html.phone, html.phone body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 html.phone body { padding: 4px; touch-action: none; }
 html.phone .screen { display: block; height: calc(100vh - 8px); height: calc(100dvh - 8px); max-width: 520px; padding: 8px; border-width: 4px; border-radius: 10px; font-size: calc(18px * var(--fz, 1)); }
-html.phone .screen > :not(.blender):not(.load-err):not(.start) { display: none; }
+html.phone .screen > :not(#blender):not(.load-err):not(.start) { display: none; } /* (#blender: the SOUNDMAKER alone, not the other pop-ups that share its class) */
 html.phone .dk { display: none; }
 html.phone .start { gap: 14px; padding: 0 18px; }
 html.phone .splash-logo { font-size: 64px; }
@@ -539,7 +539,7 @@ html:not(.phone) .fxgrid .vf.vsw:not(:has(> .tog)) > .lab { transform: translate
 /* ---- the PHONE is the blender alone (Johnny, 2026-11-18: "use the phone to solely generate and put sounds in the
    bucket"): the popup fills the screen, on a 4-column grid, and scrolls if it must ---- */
 .blmsg { display: none; }
-html.phone .blender, html.phone .blender[hidden] { position: static; display: block; height: 100%; background: none; }
+html.phone #blender, html.phone #blender[hidden] { position: static; display: block; height: 100%; background: none; }
 html.phone .blbox { width: 100%; max-height: 100%; height: 100%; border: 0; box-shadow: none; padding: 2px; touch-action: pan-y; }
 html.phone #bl-close, html.phone #bl-key { display: none; }
 html.phone .blbox h3:first-child { flex-wrap: wrap; font-size: calc(20px * var(--fz, 1)); row-gap: 2px; }
@@ -687,7 +687,7 @@ html.look-grey .textmenu .mi { font-size: calc(18px * var(--fz, 1)); }
 .fxpop .fxbox { position: absolute; width: auto; max-height: none; overflow: visible; padding: 0; background: var(--panel);
   box-shadow: 6px 7px 0 rgba(11, 12, 10, .35), 0 0 0 4000px rgb(var(--panel-rgb) / .55); }
 .fxbox > h3:first-child { margin: 0; padding: 6px 12px 6px 22px; background: var(--panel); border-bottom: var(--rule); }
-.fxbox > .faders { border-color: transparent; border-radius: 0; }
+.fxbox > .faders { border: 0; border-radius: 0; } /* (no border, like the knob grid it lies over: .keypanel has the frame) */
 #fxside { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); } /* FX_COLS x FX_ROWS in app/main.js: the pop-up only as big as its controls */
 /* tidy FX (Johnny, 2026-11-20): the compressor's VU in its last two cells; OUTPUT's L and R peak bars standing up in the
    cell after LEVEL, lit from the bottom, the held peak over each and its name under it */
@@ -765,7 +765,7 @@ html:not(.phone) .play .vf.mknob > .lab { transform: none; padding-top: 3px; fon
   cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .play .mname:hover { text-decoration: underline; }
 .play .mac .row { position: relative; }
-.play .mcc { position: absolute; right: 3px; top: 3px; font-size: calc(12px * var(--fz, 1)); text-transform: uppercase; opacity: .6; white-space: nowrap; }
+.play .mcc { position: absolute; right: 6px; top: 3px; font-size: calc(12px * var(--fz, 1)); text-transform: uppercase; opacity: .6; white-space: nowrap; }
 .play .mcc.on { opacity: 1; animation: mccblink 1s steps(2) infinite; }
 @keyframes mccblink { 50% { opacity: .2; } }
 .play .mtargets { display: flex; flex-direction: column; gap: 1px; width: 100%; min-height: 2.4em; padding: 3px 7px 0 8px; border: 0; background: none; color: var(--ink);
