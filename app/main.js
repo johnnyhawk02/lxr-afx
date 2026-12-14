@@ -2,18 +2,18 @@
 // knobs edit the key played last. The sound engine is in sound/ (no UI here).
 import { MOD_DIALS, SOUNDS, VOICE_SCHEMAS, INIT_VALUES, PAGES, PAR, PAN_RANGE, NUM_PARAMS, ALL_PARAMS,
   voiceOwned, showValue, seqOnPar, seqPatPar, soundOfNote, mapVoice, setZoneStart, kindSchema, kindPar, setEngines, zoneSizes, engineOn, MAX_ENGINES, DEFAULT_ENGINES, DEFAULT_ZONE_START, trimPar, trimDb, TRIM_ZERO, sendPar,
-  POS_RULE, valuesToPositions, editsToPositions, MOD_RULE, upgradeMod, pairsToDepths, stepTimesFromHit, modOf, MOD_SOURCES, MOD_AMT_ZERO, MOD_AMT_MAX, NUM_SRC, stepPar, NUM_STEPS, stepTimePar, stepSlewPar, stepLenPar, STEP_LEN_DEF, routeOf, ukeyPar, dec2, TABLE_BASE, tablePar } from '../sound/schema.js?v=mwqen8uk';
-import { TABLE_NAMES, tableId, tableFor, waveShape, WAVE_TOP, BASIC, classicOnBasic } from '../sound/tables.js?v=mwqen8uk';
-import { presetName, jumble } from './names.js?v=mwqen8uk';
-import { autoTrim, measure, LEVEL_TARGET_DB } from '../sound/level.js?v=mwqen8uk';
-import { MAKERS, recipe, blend } from '../sound/makers.js?v=mwqen8uk';
-import { breed, isDud } from '../sound/breed.js?v=mwqen8uk';
-import { BASE_NOTE } from '../sound/morph.js?v=mwqen8uk';
-import { BUCKET } from '../sound/bucket-sounds.js?v=mwqen8uk';
-import { toVoice, fromVoice, labelOf, tidy as tidySound } from '../sound/bucket.js?v=mwqen8uk';
-import { FX_DEFAULTS, echoMs, ECHO_DIVS, NUM_MACROS } from '../sound/instrument.js?v=mwqen8uk';
-import { filterResponse, FILTER_STEP, FILTER_DETENT_NAMES } from '../engine/lxr.js?v=mwqen8uk';
-import { DIRT_DEFAULTS, dirtHz, volDb, pregainDb, bassDb } from '../sound/dirt.js?v=mwqen8uk';
+  POS_RULE, valuesToPositions, editsToPositions, MOD_RULE, upgradeMod, pairsToDepths, stepTimesFromHit, modOf, MOD_SOURCES, MOD_AMT_ZERO, MOD_AMT_MAX, NUM_SRC, stepPar, NUM_STEPS, stepTimePar, stepSlewPar, stepLenPar, STEP_LEN_DEF, routeOf, ukeyPar, dec2, TABLE_BASE, tablePar } from '../sound/schema.js?v=mxnaqv8f';
+import { TABLE_NAMES, tableId, tableFor, waveShape, WAVE_TOP, BASIC, classicOnBasic } from '../sound/tables.js?v=mxnaqv8f';
+import { presetName, jumble } from './names.js?v=mxnaqv8f';
+import { autoTrim, measure, LEVEL_TARGET_DB } from '../sound/level.js?v=mxnaqv8f';
+import { MAKERS, recipe, blend } from '../sound/makers.js?v=mxnaqv8f';
+import { breed, isDud } from '../sound/breed.js?v=mxnaqv8f';
+import { BASE_NOTE } from '../sound/morph.js?v=mxnaqv8f';
+import { BUCKET } from '../sound/bucket-sounds.js?v=mxnaqv8f';
+import { toVoice, fromVoice, labelOf, tidy as tidySound } from '../sound/bucket.js?v=mxnaqv8f';
+import { FX_DEFAULTS, echoMs, ECHO_DIVS, NUM_MACROS } from '../sound/instrument.js?v=mxnaqv8f';
+import { filterResponse, FILTER_STEP, FILTER_DETENT_NAMES } from '../engine/lxr.js?v=mxnaqv8f';
+import { DIRT_DEFAULTS, dirtHz, volDb, pregainDb, bassDb } from '../sound/dirt.js?v=mxnaqv8f';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -27,14 +27,13 @@ const hex = (s) => (s >>> 0).toString(16).toUpperCase().padStart(8, '0');
 // (every localStorage key keeps its lxr-afx- name from before the app was called Dipogon, so saved settings and presets carry on)
 const STORE = 'lxr-afx-v3'; // v3: AFX mode, three zones on the Bass Station 2's 25 keys
 // an engine voice's pan (not PAN1 + voice: the firmware's pans 4-6 sit two further on)
-const panPar = (v) => PAR['PAN' + (v + 1)], PAN_PARS = new Set([0, 1, 2, 3, 4, 5].map(panPar));
+const panPar = (v) => PAR['PAN' + (v + 1)];
 // a pan for a randomised sound of an engine voice, anywhere in its range (PAN_RANGE: the drum centred, the snare within
 // 20%, the metal anywhere)
 const randPan = (v) => { const [lo, hi] = PAN_RANGE[v]; return lo + Math.floor(rnd() * (hi - lo + 1)); };
 const S = {
   values: INIT_VALUES.slice(), // the kit: every sound's base
   defaults: INIT_VALUES.slice(), // what a double-click resets to (the last kit loaded)
-  locks: new Set(), // the controls with a closed padlock: nothing random changes them (none as it comes)
   // alter: how far ALTER moves a control (%); autoLevel: the randomisers level each sound they deal or alter; source:
   // where NEW SOUND, RANDOM and INIT PATCH get a sound (SOURCES: 'kit', a bucket sound as it is, 'breed', ...)
   rand: { alter: 10, wild: false, autoLevel: true, source: 'kit' },
@@ -55,9 +54,7 @@ try {
     const fit = (a) => { const o = INIT_VALUES.slice(); o.set(a.slice(0, ALL_PARAMS)); return o; };
     S.values = fit(d.values); S.defaults = fit(d.defaults || d.values);
     if (d.fx) for (const k in S.fx) Object.assign(S.fx[k], d.fx[k]);
-    if (!d.panRule) d.locks = d.locks.filter((p) => !PAN_PARS.has(p)); // pan used to be locked by default: the randomisers now place it
-    if (d.lockRule !== 2) { const was = new Set(VOICE_SCHEMAS.flat().filter((e) => e.rand === 'still' || e.rand === 'mix').map((e) => e.par)); d.locks = d.locks.filter((p) => !was.has(p)); } // (these used to be locked as they came)
-    S.locks = new Set(d.locks); Object.assign(S.rand, d.rand); delete S.rand.rhythms; /* (the sequencer's RHYTHMS: gone) */ S.sel = d.sel | 0;
+    Object.assign(S.rand, d.rand); delete S.rand.rhythms; /* (the sequencer's RHYTHMS: gone) */ S.sel = d.sel | 0;
     if (d.keyEdits) d.keyEdits.forEach((k, i) => { S.keyEdits[i] = k || {}; }); if (d.zoneStart) S.zoneStart = d.zoneStart; if (d.engines) S.engines = clamp(d.engines | 0, 1, MAX_ENGINES); S.ccMap = d.ccMap || null; S.followKey = d.followKey !== false;
     if (d.preset && typeof d.preset.name === 'string') S.preset = { id: d.preset.id || null, name: d.preset.name };
     if (d.modRule !== MOD_RULE && d.modRule !== 2) {
@@ -73,7 +70,7 @@ const save = () => {
   saveT = setTimeout(() => {
     try {
       localStorage.setItem(STORE, JSON.stringify({ values: [...S.values], defaults: [...S.defaults],
-        locks: [...S.locks], rand: S.rand, sel: S.sel, keyEdits: S.keyEdits, followKey: S.followKey, zoneStart: S.zoneStart, engines: S.engines, ccMap: S.ccMap, fx: S.fx, panRule: 1, lockRule: 2, posRule: POS_RULE, modRule: MOD_RULE, preset: S.preset }));
+        rand: S.rand, sel: S.sel, keyEdits: S.keyEdits, followKey: S.followKey, zoneStart: S.zoneStart, engines: S.engines, ccMap: S.ccMap, fx: S.fx, locks: [], panRule: 1, lockRule: 2, /* (the knob padlocks are gone: these three only keep an older build reading this happy) */ posRule: POS_RULE, modRule: MOD_RULE, preset: S.preset }));
     } catch (e) { /* storage blocked: it just isn't kept */ }
     drawPreset(); // (the name's mark: changed since it was saved)
   }, 300);
@@ -123,7 +120,7 @@ async function tryAudio() {
 async function openAudio() {
   if (ctx) { if (ctx.state !== 'running') await ctx.resume(); return; }
   ctx = new AudioContext({ latencyHint: 'interactive' });
-  await ctx.audioWorklet.addModule(new URL('../sound/worklet.js?v=mwqen8uk', import.meta.url));
+  await ctx.audioWorklet.addModule(new URL('../sound/worklet.js?v=mxnaqv8f', import.meta.url));
   node = new AudioWorkletNode(ctx, 'lxr-afx', { numberOfInputs: 0, outputChannelCount: [2] });
   node.port.onmessage = (e) => { if (e.data.type === 'peaks') { showPeaks(e.data.peaks); showGr(e.data.gr || 0); if (e.data.out) showOut(e.data.out); if (e.data.waves) showWaves(e.data.waves); if (e.data.mods) modLive(e.data.mods, e.data.stepAt); if (e.data.macros) macroLive(e.data.macros); } };
   node.connect(ctx.destination);
@@ -384,7 +381,7 @@ window.afx = { noteOn: (ch, note, vel = 100) => noteOn(ch, note, vel), noteOff: 
   seqPars: (v) => [seqOnPar(v), seqPatPar(v)], keyEdits: () => S.keyEdits, base: (par) => S.values[par], rand: () => S.rand,
   active: (sound, note) => keyPatch(sound, note).vals.get(seqOnPar(SOUNDS[sound].engineVoice)), sounds: SOUNDS,
   pan: (sound, note) => keyPatch(sound, note).vals.get(panPar(SOUNDS[sound].engineVoice)), patch: (sound, note) => [...keyPatch(sound, note).vals],
-  trim: (sound, note) => trimDb(keyPatch(sound, note).vals.get(trimPar(SOUNDS[sound].engineVoice))), fx: () => S.fx, fxDefaults: FX_DEFAULTS, locks: () => [...S.locks], setFx: (fx) => applyFx(fx), sendPars: (v) => [sendPar(v, 0), sendPar(v, 1)], // (trim: a key's AUTO LEVEL correction, dB)
+  trim: (sound, note) => trimDb(keyPatch(sound, note).vals.get(trimPar(SOUNDS[sound].engineVoice))), fx: () => S.fx, fxDefaults: FX_DEFAULTS, setFx: (fx) => applyFx(fx), sendPars: (v) => [sendPar(v, 0), sendPar(v, 1)], // (trim: a key's AUTO LEVEL correction, dB)
   // the plugin (plugin/js/shim.js): what every key in use plays, [[note, sound, note to play, [[par, value], ...]], ...], so
   // the plugin plays the DAW's notes itself, with its window shut too
   keyTable: () => onSounds().flatMap((s) => { const z = SOUNDS[s].zone, o = []; for (let n = z.lo; n <= z.hi; n++) { const m = keyPatch(s, n); o.push([n, s, m.note, [...m.vals]]); } return o; }) };
@@ -585,19 +582,19 @@ function drawSide() {
   const s = SOUNDS[S.sel];
   $('rand-name').textContent = s.name; $('level-name').textContent = s.name;
   randDraws.forEach((d) => d());
-  drawLocks(); drawStrip();
+  drawStrip();
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // the editor: every parameter of the selected engine, on one panel
 // ---------------------------------------------------------------------------------------------------------------
 let faderDraws = [];
-// ---- NEW SOUND: the dice in the key's row of buttons (beside ALTER KEY and LOCK KEY). A press, or K, deals the key another bucket sound of its engine and rolls the dice: it turns once while its
+// ---- NEW SOUND: DICE, the first of the key's row of buttons (then the six types, ALTER, LOCK, COPY, PASTE, CLEAR). A press, or K, deals the key another bucket sound of its engine and rolls the dice: it turns once while its
 // face changes a few times, a third of a second. Flat, like the rest of the panel: seven pips, the lit ones the face ----
 const DICE_PIPS = { tl: [5, 5], tr: [19, 5], ml: [5, 12], mr: [19, 12], bl: [5, 19], br: [19, 19], c: [12, 12] };
 const DICE_FACES = [[], ['c'], ['tl', 'br'], ['tl', 'c', 'br'], ['tl', 'tr', 'bl', 'br'], ['tl', 'tr', 'c', 'bl', 'br'], ['tl', 'tr', 'ml', 'mr', 'bl', 'br']];
 const diceBtn = document.createElement('button');
-diceBtn.type = 'button'; diceBtn.className = 'btn'; diceBtn.id = 'rand-key'; diceBtn.textContent = 'DICE'; // (a plain button like the rest of THIS KEY, Johnny 2026-11-21; the phone view keeps its pip dice)
+diceBtn.type = 'button'; diceBtn.className = 'btn'; diceBtn.id = 'rand-key'; diceBtn.textContent = 'DICE'; // (a plain button like the rest of the key's row, Johnny 2026-11-21; the phone view keeps its pip dice)
 diceBtn.title = 'NEW SOUND (K): a different bucket sound on this key only. UNDO takes it back; LEARN can put it on a button';
 diceBtn.setAttribute('aria-label', 'New sound on this key');
 let diceFace = 0, diceT = 0;
@@ -697,7 +694,7 @@ function tablePicker(h3, voice, row) {
   });
   // the list's last line: ALL KEYS TO WAVETABLE (was the TOOLS menu's only button), next to the table it changes
   const all = document.createElement('button'); all.type = 'button'; all.className = 'btn sm tblall'; all.textContent = 'ALL KEYS TO WAVETABLE';
-  all.title = 'Every key on the CLASSIC waves moves onto the BASIC wavetable, at the place that plays its wave, so it sounds as it did, with the WAVE knob now sweeping the table. Noise waves, locked keys, keys already on a table and padlocked engines stay. UNDO takes it back';
+  all.title = 'Every key on the CLASSIC waves moves onto the BASIC wavetable, at the place that plays its wave, so it sounds as it did, with the WAVE knob now sweeping the table. Noise waves, locked keys and keys already on a table stay. UNDO takes it back';
   all.addEventListener('click', () => { openTableMenu(false); allToTable(); });
   menu.append(all);
   faderDraws.push(() => {
@@ -854,13 +851,15 @@ function drawFilter(live = false) {
   fcurve.el.querySelector('.lab').textContent = `${name} ${fc < 1000 ? Math.round(fc) : (fc / 1000).toFixed(1) + 'k'}`;
 }
 
-// ---- the MACRO knobs: a row of eight across the top of the synth panel, on its grid (two cells each: the knob, then
-// what it moves). Each one adds to the knobs it targets on every key of every engine (sound/instrument.js setMacros),
-// from nothing at 0 to each target's depth at the top. In the plugin they are the DAW's parameters Macro 1 to 8 ----
+// ---- the MACRO knobs: eight in the PLAY band beside the keyboard, a cell each on the panel's 17 columns (its name, its
+// knob, then what it moves under it), and their SLEW in the last cell. Each one adds to the knobs it targets on every
+// key of every engine (sound/instrument.js setMacros), from nothing at 0 to each target's depth at the top. In the
+// plugin they are the DAW's parameters Macro 1 to 8 ----
 const M = () => S.fx.macros;
 const dialLabel = (voice, u) => (VOICE_SCHEMAS[voice].find((e) => e.ukey === u) || VOICE_SCHEMAS.flat().find((e) => e.ukey === u))?.label || u;
 const macroName = (k) => (M().n && M().n[k]) || 'macro ' + (k + 1);
 const OLD_MACRO_NAMES = ['pitch', 'decay', 'cutoff', 'reso', 'drive', 'fm', 'punch', 'noise']; // (the first defaults: now MACRO 1 to 8)
+const MACRO_COL = GRID_COLS + 1 - NUM_MACROS; // the macros' first column: they end where SLEW, the band's last cell, begins
 const macroDraws = [], macroHeld = new Array(NUM_MACROS).fill(false);
 let macroEdit = -1, macroVoice = 0, macroRowDraws = null;
 // built once: a MIDI note that takes the editor to another engine rebuilds the knobs below, but not this row, so a
@@ -874,44 +873,44 @@ function buildMacros(voice) {
   if (M().n) M().n.forEach((x, k) => { if (x === OLD_MACRO_NAMES[k]) M().n[k] = ''; });
   M().v.forEach((v, k) => { if (!(v >= 0 && v <= 127)) M().v[k] = clamp(+v || 0, 0, 127); }); // (a setting from the bipolar try, below 0)
   for (let k = 0; k < NUM_MACROS; k++) {
-    const el = document.createElement('div'); el.className = 'sect mac' + (k ? ' sep' : ''); el.style.setProperty('--n', 2);
-    el.style.gridArea = `1 / ${1 + 2 * k} / 2 / ${3 + 2 * k}`;
-    el.innerHTML = `<h3><button type="button" class="mname"></button><span class="mcc"></span></h3><div class="row"></div>`;
-    const name = el.querySelector('.mname'), row = el.querySelector('.row');
-    name.addEventListener('click', () => openMacro(k));
+    const el = document.createElement('div'); el.className = 'sect mac' + (k ? '' : ' sep'); el.style.gridColumn = MACRO_COL + k;
+    el.innerHTML = '<h3><button type="button" class="mname"></button></h3><div class="row"><span class="mcc"></span></div><button type="button" class="mtargets"></button>';
+    const name = el.querySelector('.mname'), row = el.querySelector('.row'), list = el.querySelector('.mtargets');
+    name.addEventListener('click', () => openMacro(k)); list.addEventListener('click', () => openMacro(k));
     const knob = gknob('', { max: 127, dflt: 0, show: (v) => Math.round(v / 1.27) + '%', get: () => M().v[k],
       set: (v) => { M().v[k] = v; send({ type: 'macro', i: k, v }); save(); } });
     knob.classList.add('mknob');
-    knob.dataset.learn = JSON.stringify({ t: 'macro', k }); // (SETTINGS > LEARN: click it, turn a controller)
-    knob.title = 'Right-click: MIDI LEARN (then turn a knob on your controller)';
+    knob.dataset.learn = JSON.stringify({ t: 'macro', k }); // (OPTIONS > LEARN: click it, turn a controller)
     knob.addEventListener('contextmenu', (e) => { e.preventDefault(); macroLearn(k); });
     // the DAW's touch: a drag is one gesture, so its automation records it as one move
     const tr = knob.querySelector('.knob');
     tr.addEventListener('pointerdown', (e) => { if (e.button) return; macroHeld[k] = true; send({ type: 'macro', i: k, g: 1 }); });
     const up = () => { if (!macroHeld[k]) return; macroHeld[k] = false; send({ type: 'macro', i: k, v: M().v[k], g: -1 }); };
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) tr.addEventListener(ev, up);
-    const list = document.createElement('button'); list.type = 'button'; list.className = 'mtargets';
-    list.addEventListener('click', () => openMacro(k));
-    row.append(knob, list);
+    row.prepend(knob);
     box.append(el);
     const draw = () => {
-      name.textContent = macroName(k);
-      const t = M().t[k];
-      list.innerHTML = t.length ? t.slice(0, 4).map(([u, d]) => `<span><b>${dialLabel(macroVoice, u)}</b><i>${d > 0 ? '+' : ''}${d}</i></span>`).join('') + (t.length > 4 ? `<span class="dim">+${t.length - 4} more</span>` : '')
-        : '<span class="dim">no targets</span>';
+      name.textContent = macroName(k); name.title = `${macroName(k).toUpperCase()}: click to name it and choose what it moves`;
+      // what it moves, under the knob: two fit (each with its depth); with more, the first and how many more. All of them in the tooltip
+      const t = M().t[k], line = ([u, d]) => `<span><b>${dialLabel(macroVoice, u)}</b><i>${d > 0 ? '+' : ''}${d}</i></span>`;
+      list.innerHTML = !t.length ? '<span class="dim">no targets</span>' : t.length <= 2 ? t.map(line).join('') : line(t[0]) + `<span class="dim">+${t.length - 1} more</span>`;
+      list.title = t.length ? `${macroName(k).toUpperCase()} moves ${t.map(([u, d]) => `${dialLabel(macroVoice, u).toUpperCase()} ${d > 0 ? '+' : ''}${d}`).join(', ')} (click to change)` : 'Nothing yet: click to choose what this macro moves';
+      knob.title = 'Right-click: MIDI LEARN (then turn a knob on your controller)';
       el.classList.toggle('off', !t.length);
       drawMacroCC();
     };
     faderDraws.push(draw); macroDraws[k] = knob._draw;
   }
-  const fl = document.createElement('div'); fl.className = 'sect sep fill mfill'; fl.style.gridArea = `1 / ${1 + 2 * NUM_MACROS} / 2 / ${GRID_COLS + 2}`;
-  fl.innerHTML = '<h3>macros</h3><div class="mslew"><span class="dim">slew</span><b class="lcdbox" role="slider" aria-label="Macro slew"></b></div>'; box.append(fl);
-  // SLEW: how long a macro takes to glide to where it's turned (0 to 2 s, finer near 0); drag up or down, double-click: off
-  const sb = fl.querySelector('.lcdbox'), slewMsOf = (p) => Math.round(2000 * (p / 127) ** 2), slewPos = () => Math.sqrt((M().slew || 0) / 2000) * 127;
-  const drawSlew = () => { const ms = M().slew || 0; sb.textContent = ms ? (ms < 1000 ? ms + 'ms' : (ms / 1000).toFixed(2) + 's') : 'off'; sb.setAttribute('aria-valuenow', ms); };
-  dragger(sb, 'y', { min: 0, max: 127, len: 160, get: slewPos, put: (p) => { const ms = slewMsOf(clamp(p, 0, 127)); if (ms !== (M().slew || 0)) { M().slew = ms; sendFx(); drawSlew(); } } });
-  sb.addEventListener('dblclick', () => { M().slew = 0; sendFx(); drawSlew(); });
-  faderDraws.push(drawSlew);
+  // SLEW, the band's last cell: how long a macro takes to glide to where it's turned (0 to 2 s, finer near 0), a knob like
+  // GLIDE's; double-click: off
+  const sl = document.createElement('div'); sl.className = 'sect sep mslew'; sl.style.gridColumn = GRID_COLS + 1;
+  sl.title = 'MACRO SLEW: how long a macro takes to glide to where you turn it (or where MIDI or the DAW puts it). OFF: at once. Double-click: off';
+  sl.innerHTML = '<h3>slew</h3><div class="row"></div>';
+  const slewMsOf = (p) => Math.round(2000 * (p / 127) ** 2);
+  const sk = gknob('macros', { max: 127, dflt: 0, show: () => morphText(M().slew || 0), get: () => Math.round(Math.sqrt((M().slew || 0) / 2000) * 127),
+    set: (p) => { M().slew = slewMsOf(p); sendFx(); } });
+  sk.classList.add('mknob'); sk.querySelector('.knob').setAttribute('aria-label', 'Macro slew, off to 2 seconds');
+  sl.querySelector('.row').append(sk); box.append(sl);
   macroRowDraws = faderDraws.slice(first);
   if (macroEdit >= 0) drawMacroPop();
 }
@@ -932,8 +931,9 @@ function macroUnlearn(k) {
 }
 function drawMacroCC() {
   document.querySelectorAll('#macros .mcc').forEach((el, k) => {
-    const c = macroCC(k); el.textContent = macroLearning(k) ? 'learn…' : c >= 0 ? 'cc' + c : '';
+    const c = macroCC(k); el.textContent = macroLearning(k) ? 'cc?' : c >= 0 ? 'cc' + c : '';
     el.classList.toggle('on', macroLearning(k));
+    el.title = macroLearning(k) ? 'MIDI LEARN: turn a knob on your controller (Esc cancels)' : c >= 0 ? `MIDI CC ${c} turns this macro` : '';
   });
   const k = macroEdit; if (k < 0 || !$('mac-learn')) return;
   const c = macroCC(k), b = $('mac-learn');
@@ -1684,7 +1684,7 @@ function applyLook(look, keep) {
   drawWave(null); // (the wave display takes the look's colours)
   // the GREY look's subtle depth: three.js, loaded the first time the look is GREY (app/panel3d.js turns itself off for
   // the LCD look and the phone). Without WebGL the flat drawing simply stays
-  if (look === 'grey' && !panel3d) panel3d = import('./panel3d.js?v=mwqen8uk').catch((e) => console.warn('3D panel off:', e.message));
+  if (look === 'grey' && !panel3d) panel3d = import('./panel3d.js?v=mxnaqv8f').catch((e) => console.warn('3D panel off:', e.message));
   if (keep) { try { localStorage.setItem(LOOK_STORE, look); } catch (e) { /* not kept */ } }
 }
 // PANEL COLOUR: the GREY look's panel in any colour (Johnny, 2026-11-19: "also need a background color picker"). The
@@ -1862,7 +1862,7 @@ let rngState = (Date.now() ^ 0x9e3779b9) >>> 0 || 1;
 const rnd = () => { rngState ^= rngState << 13; rngState >>>= 0; rngState ^= rngState >>> 17; rngState ^= rngState << 5; rngState >>>= 0; return rngState / 4294967296; };
 // what ALTER moves: not a locked control, a modulation target, the sequencer, LEVEL or a send ('mix'), and not a
 // switch or setting the bucket sound brought ('still': waveforms, modes, the LFO, velocity, sample rate) unless WILD
-const alters = (e, wild = S.rand.wild) => !(S.locks.has(e.par) || e.display.type === 'target' || e.seq || e.rand === 'mix' || (e.rand === 'still' && !wild));
+const alters = (e, wild = S.rand.wild) => !(e.display.type === 'target' || e.seq || e.rand === 'mix' || (e.rand === 'still' && !wild));
 function randomiseVoice(voice, depth, wild) {
   const sc = kindSchema(voice, S.values[kindPar(voice)]);
   if (!homes[voice]) homes[voice] = new Map(sc.map((e) => [e.par, S.values[e.par]]));
@@ -1918,7 +1918,7 @@ function alterOne(sound, note, depth) {
 function alterKey() {
   const sound = S.sel, note = editKey[sound];
   if (keyLocked(sound, note)) { lockedMsg(); return; }
-  randChange(() => { alterOne(sound, note, alterDepth()); }, `${SOUNDS[sound].name} ${noteName(note)} altered <em>${S.rand.alter}%${wildly()}</em>${keptNote([sound])} (UNDO takes it back)`)
+  randChange(() => { alterOne(sound, note, alterDepth()); }, `${SOUNDS[sound].name} ${noteName(note)} altered <em>${S.rand.alter}%${wildly()}</em> (UNDO takes it back)`)
     .then(() => { drawStrip(); play(sound, note, 100); });
 }
 const alterSound = (i) => { alterVoice(SOUNDS[i].engineVoice); alterKeys(i, alterDepth()); };
@@ -1933,12 +1933,11 @@ const selVoice = () => SOUNDS[S.sel].engineVoice;
 
 // ALL KEYS TO WAVETABLE: every key on CLASSIC moved onto the BASIC table at the place that plays its wave (sine,
 // triangle, saw, square, or the pulse of its PWM: sound/tables.js classicOnBasic), so it sounds as it did. A noise wave
-// has no frame and stays on CLASSIC, and so do locked keys, keys already on a table, and an engine whose WAVE or TABLE
-// knob is padlocked. The engine's base sound (what a key with no sound of its own plays) moves too. AUTO LEVEL on,
-// each moved key is measured and levelled again. UNDO takes it back
+// has no frame and stays on CLASSIC, and so do locked keys and keys already on a table. The engine's base sound (what
+// a key with no sound of its own plays) moves too. AUTO LEVEL on, each moved key is measured and levelled again. UNDO
+// takes it back
 function keysToTable(sound, n) {
   const v = SOUNDS[sound].engineVoice, w = ukeyPar(v, 'wave'), pw = ukeyPar(v, 'pwm'), t = tablePar(v), z = SOUNDS[sound].zone;
-  if (S.locks.has(w) || S.locks.has(t)) { n.padlock++; return; }
   const moves = [], stay = [];
   for (let note = z.lo; note <= z.hi; note++) {
     const ed = S.keyEdits[sound][note];
@@ -1960,13 +1959,13 @@ function keysToTable(sound, n) {
   for (const [note, ed, x] of moves) { ed[w] = x; ed[t] = BASIC; levelKey(sound, note); n.moved++; }
 }
 async function allToTable() {
-  const n = { moved: 0, noise: 0, locked: 0, table: 0, padlock: 0 };
+  const n = { moved: 0, noise: 0, locked: 0, table: 0 };
   const left = () => [[n.noise, 'with a noise wave'], [n.table, 'on a table already'], [n.locked, 'locked']].filter(([k]) => k).map(([k, why]) => `${k} ${why}`);
   await randChange(() => onSounds().forEach((i) => keysToTable(i, n)), 'all keys to <em>BASIC</em>');
   drawStrip();
   const rest = left();
-  detail(n.moved ? `<em>${n.moved} key${n.moved === 1 ? '' : 's'}</em> moved onto the BASIC wavetable, each playing its wave as before${rest.length ? `; left on CLASSIC or as they were: ${rest.join(', ')}` : ''}${n.padlock ? `; ${n.padlock} engine${n.padlock === 1 ? '' : 's'} skipped (WAVE or TABLE padlocked)` : ''} (UNDO takes it back)`
-    : `no key to move: ${rest.join(', ') || 'none on CLASSIC'}${n.padlock ? `, ${n.padlock} engine${n.padlock === 1 ? '' : 's'} padlocked` : ''}`);
+  detail(n.moved ? `<em>${n.moved} key${n.moved === 1 ? '' : 's'}</em> moved onto the BASIC wavetable, each playing its wave as before${rest.length ? `; left on CLASSIC or as they were: ${rest.join(', ')}` : ''} (UNDO takes it back)`
+    : `no key to move: ${rest.join(', ') || 'none on CLASSIC'}`);
 }
 
 // ---- AUTO LEVEL: the kits' sounds are of very different loudness, so each sound a randomiser deals or alters is
@@ -2033,9 +2032,6 @@ function pool(sound) {
   }
   return (pools[sound] = out);
 }
-// a new sound on a key leaves its locked controls as the key plays them now (now: the key's values before), and its
-// sends, which are part of the mix, not of the sound
-function keepLocked(ed, now) { for (const par of S.locks) if (now.has(par) && now.get(par) !== (ed[par] ?? S.values[par])) ed[par] = now.get(par); }
 // ---- BREED (NEW SOUNDS FROM in the RANDOM menu): instead of a bucket sound as it is, two different bucket sounds of the
 // engine's type crossed section by section and nudged a little (sound/breed.js). Each child is played offline first
 // (level.js) and a dud (nearly silent, or still ringing at full after 1.5 s) is thrown away for another, up to
@@ -2090,7 +2086,7 @@ const madeText = () => SOURCES[source()].made;
 function drawSource() {
   const src = source(), d = SOURCES[src];
   for (const b of document.querySelectorAll('.srcrow .mi')) b.setAttribute('aria-pressed', b.dataset.src === src);
-  for (const el of document.querySelectorAll('.dice-src')) el.textContent = d.name; // (THIS KEY's heading: what the dice deals)
+  diceBtn.innerHTML = src === 'kit' ? 'DICE' : `DICE<small>${d.name}</small>`; // (what the dice deals, on the button when it isn't a bucket sound as it is)
   diceBtn.title = src === 'kit' ? 'NEW SOUND (K): a different bucket sound on this key only. UNDO takes it back; LEARN can put it on a button'
     : `${d.name} (K): a new sound on this key only (${d.cap.toLowerCase()}). UNDO takes it back; LEARN can put it on a button`;
 }
@@ -2099,15 +2095,9 @@ function setSource(src) {
   detail(`NEW SOUNDS ARE <em>${SOURCES[src].name}</em>: ${SOURCES[src].cap.toLowerCase()} (the dice, RANDOM and NEW PATCH)`);
 }
 for (const b of document.querySelectorAll('.srcrow .mi')) b.addEventListener('click', () => setSource(b.dataset.src));
+// a new sound on a key leaves its sends as the key has them now (now: the key's values before): they are part of the
+// mix, not of the sound
 function keepSends(ed, now, v) { for (const k of [0, 1]) { const q = sendPar(v, k); if (now.get(q) !== (ed[q] ?? S.values[q])) ed[q] = now.get(q); } }
-// the padlocks that are holding something back on these engines, by name, for the message line
-function keptNote(sounds) {
-  const names = [];
-  for (const s of sounds) { const v = SOUNDS[s].engineVoice;
-    for (const e of VOICE_SCHEMAS[v]) if (S.locks.has(e.par) && !e.seq) names.push(e.label.toUpperCase()); }
-  const u = [...new Set(names)];
-  return !u.length ? '' : u.join(', ').length <= 16 ? ` · locked <em>${u.join(', ')}</em> kept` : ` · <em>${u.length} locked knobs</em> kept`; // (short: the line must fit)
-}
 function scatter(sound, blankOnly) { // blankOnly: only keys with no sound of their own yet (ENGINES)
   const z = SOUNDS[sound].zone, p = pool(sound), order = [];
   for (let note = z.lo; note <= z.hi; note++) {
@@ -2116,7 +2106,7 @@ function scatter(sound, blankOnly) { // blankOnly: only keys with no sound of th
     const now = keyPatch(sound, note).vals, v = SOUNDS[sound].engineVoice;
     const s = newSound(sound) || p[order.pop()], ed = S.keyEdits[sound][note] = { _kit: s.label, ...Object.fromEntries(s.vals) };
     ed[panPar(v)] = randPan(v);
-    keepSends(ed, now, v); keepLocked(ed, now);
+    keepSends(ed, now, v);
     levelKey(sound, note, true);
   }
 }
@@ -2134,27 +2124,25 @@ function randKey() {
     // does set (its TABLE, the CLASSIC or wavetable osc, its depths and extras) comes with it
     for (const [p, x] of now) if (p >= NUM_PARAMS && !(p in ed)) ed[p] = x;
     keepSends(ed, now, SOUNDS[sound].engineVoice);
-    ed[panPar(SOUNDS[sound].engineVoice)] = randPan(SOUNDS[sound].engineVoice); // and a pan in its range (a lock keeps the old one)
-    keepLocked(ed, now);
+    ed[panPar(SOUNDS[sound].engineVoice)] = randPan(SOUNDS[sound].engineVoice); // and a pan in its range
     S.keyEdits[sound][note] = ed;
     levelKey(sound, note, true);
-  }, `${SOUNDS[sound].name} ${noteName(note)}: <em>${s.label}</em>${keptNote([sound])} (UNDO takes it back)`).then(() => { drawStrip(); play(sound, note, 100); });
+  }, `${SOUNDS[sound].name} ${noteName(note)}: <em>${s.label}</em> (UNDO takes it back)`).then(() => { drawStrip(); play(sound, note, 100); });
 }
 diceBtn.addEventListener('click', () => { if (!learn) randKey(); });
 diceBtn.dataset.learn = JSON.stringify({ t: 'randkey' });
 const levelled = () => (S.rand.autoLevel ? ' · levelled' : '');
-$('scatter').addEventListener('click', () => randChange(() => scatter(S.sel), `${SOUNDS[S.sel].name}: ${madeText()} on every key (from ${pool(S.sel).length})${levelled()}${keptNote([S.sel])}`));
+$('scatter').addEventListener('click', () => randChange(() => scatter(S.sel), `${SOUNDS[S.sel].name}: ${madeText()} on every key (from ${pool(S.sel).length})${levelled()}`));
 const wildly = () => (S.rand.wild ? ' wild' : '');
-$('alter').addEventListener('click', () => randChange(() => alterSound(S.sel), `${SOUNDS[S.sel].name}: every key altered <em>${S.rand.alter}%${wildly()}</em>${levelled()}${keptNote([S.sel])}`));
-$('kit-alter').addEventListener('click', () => randChange(() => onSounds().forEach((i) => alterSound(i)), `all engines: every key altered <em>${S.rand.alter}%${wildly()}</em>${levelled()}${keptNote(onSounds())}`));
+$('alter').addEventListener('click', () => randChange(() => alterSound(S.sel), `${SOUNDS[S.sel].name}: every key altered <em>${S.rand.alter}%${wildly()}</em>${levelled()}`));
+$('kit-alter').addEventListener('click', () => randChange(() => onSounds().forEach((i) => alterSound(i)), `all engines: every key altered <em>${S.rand.alter}%${wildly()}</em>${levelled()}`));
 $('level').addEventListener('click', () => randChange(() => levelZone(S.sel), `${SOUNDS[S.sel].name}: every key levelled to <em>${LEVEL_TARGET_DB[S.sel]} dB</em> (locked keys stay)`).then(sendTrim));
 $('kit-level').addEventListener('click', () => randChange(() => onSounds().forEach((i) => levelZone(i)), 'all zones: <em>every key levelled</em> to its engine\'s level (locked keys stay)').then(sendTrim));
 // ---- INIT PATCH (the RANDOM menu): a new patch in one press. Every key of all zones gets a fresh bucket sound as
 // RANDOM ALL deals them (levelled and panned the same way), locked keys and hand edits included. Then
 // the effects: INIT_REVERB % of the keys get a reverb send and INIT_ECHO % an echo send (which keys is random, and a
-// key can have both), the rest none. BPM, the effects and the master go back to their starting settings. A control
-// with a closed padlock keeps what each key has, the sends too. With locked keys it asks first (a second press within
-// a few seconds); UNDO takes it back, locks and all ----
+// key can have both), the rest none. BPM, the effects and the master go back to their starting settings. With locked
+// keys it asks first (a second press within a few seconds); UNDO takes it back, locks and all ----
 const INIT_REVERB = 30, INIT_ECHO = 20, INIT_SEND = { echo: [40, 85], reverb: [45, 95] };
 function initPatch() {
   const keys = [];
@@ -2166,8 +2154,8 @@ function initPatch() {
   const amount = ([lo, hi]) => lo + Math.floor(rnd() * (hi - lo + 1)), rev = some(INIT_REVERB), ech = some(INIT_ECHO);
   for (const k of keys) {
     const [sound, n] = k, v = SOUNDS[sound].engineVoice, ed = S.keyEdits[sound][n];
-    if (!S.locks.has(sendPar(v, 0))) ed[sendPar(v, 0)] = ech.has(k) ? amount(INIT_SEND.echo) : 0; // (a locked send keeps what the key had)
-    if (!S.locks.has(sendPar(v, 1))) ed[sendPar(v, 1)] = rev.has(k) ? amount(INIT_SEND.reverb) : 0;
+    ed[sendPar(v, 0)] = ech.has(k) ? amount(INIT_SEND.echo) : 0;
+    ed[sendPar(v, 1)] = rev.has(k) ? amount(INIT_SEND.reverb) : 0;
   }
   const sent = (i) => keys.filter(([sound, n]) => keyPatch(sound, n).vals.get(sendPar(SOUNDS[sound].engineVoice, i)) > 0).length;
   return { keys: keys.length, reverb: sent(1), echo: sent(0) };
@@ -2193,7 +2181,7 @@ $('init-patch').addEventListener('click', () => {
   let n;
   randChange(() => { n = initPatch(); resetFx(); S.preset = { id: null, name: newName() }; }, 'NEW PATCH', true).then(() => {
     drawStrip(); sendTrim(); drawPreset();
-    detail(`new patch <em>${S.preset.name}</em>: reverb on ${n.reverb}, echo on ${n.echo} · BPM, FX, master reset${keptNote(onSounds())}`);
+    detail(`new patch <em>${S.preset.name}</em>: reverb on ${n.reverb}, echo on ${n.echo} · BPM, FX, master reset`);
   });
 });
 drawInit();
@@ -2203,7 +2191,7 @@ drawInit();
 // can set them first) and only deals a bucket sound to an end with no sound of its own. NEW ENDS makes a kick on the
 // lowest key and something else (MORPH_TOPS) on the highest; KICK > HAT makes a kick, a snare, a perc and a closed
 // hat on four evenly spread keys (Johnny, 2026-11-18). Each made sound is a RECIPE sound (sound/makers.js), dud
-// filtered. Locked keys stay, and so do knobs with a closed padlock; each key keeps its sends, its pan stays in its
+// filtered. Locked keys stay; each key keeps its sends, its pan stays in its
 // engine's range, and AUTO LEVEL levels it as RANDOM does. UNDO takes it back ----
 const MORPH_TOPS = ['snare', 'clap', 'rim', 'mid perc', 'cowbell', 'closed hat', 'open hat', 'cymbal'];
 // a bucket sound of a kind, as it is (no recipe): a kick is a drum sound from the lowest-pitched third of the drums,
@@ -2223,7 +2211,7 @@ function dealStop(sound, note, type, not) {
   else if (type) s = typeSound(sound, type);
   else do s = p[Math.floor(rnd() * p.length)]; while (p.length > 1 && s.label === not);
   const ed = { _kit: s.label, ...Object.fromEntries(s.vals) };
-  ed[panPar(v)] = randPan(v); keepSends(ed, now, v); keepLocked(ed, now);
+  ed[panPar(v)] = randPan(v); keepSends(ed, now, v);
   S.keyEdits[sound][note] = ed; levelKey(sound, note, true);
 }
 function morphKeys(types, scatter) { // types: a recipe per stop (spread evenly), or none: keep the two ends. scatter:
@@ -2251,7 +2239,7 @@ function morphKeys(types, scatter) { // types: a recipe per stop (spread evenly)
     const vals = blend({ schema: VOICE_SCHEMAS[v], a: inVoice(A, v), b: inVoice(B, v), t, base: S.values });
     const ed = { _kit: `${A.name} ~ ${B.name} ${Math.round(t * 100)}%`, _st: Math.round(A.st + t * (B.st - A.st)), ...Object.fromEntries(vals) };
     const [plo, phi] = PAN_RANGE[v], pp = panPar(v); if (ed[pp] !== undefined) ed[pp] = clamp(ed[pp], plo, phi);
-    keepSends(ed, now, v); keepLocked(ed, now);
+    keepSends(ed, now, v);
     S.keyEdits[sound][note] = ed; levelKey(sound, note, true); done++;
   });
   return { done, stops: at.map((i, j) => `<em>${E[j].name}</em> (${noteName(keys[i][1])})`) };
@@ -2260,7 +2248,7 @@ const morphPress = (what, types, scatter) => () => {
   let r;
   randChange(() => { r = morphKeys(types && types(), scatter); }, what).then(() => {
     drawStrip(); sendTrim();
-    detail(`${r.stops.join(' to ')}: ${r.done} keys between morphed${scatter ? ' to random spots' : ''}${levelled()}${keptNote(onSounds())}`);
+    detail(`${r.stops.join(' to ')}: ${r.done} keys between morphed${scatter ? ' to random spots' : ''}${levelled()}`);
   });
 };
 $('morph-keys').addEventListener('click', morphPress('MORPH KEYS'));
@@ -2281,17 +2269,6 @@ function undo() {
   detail(`undone: <em>${u.what}</em>${undoStack.length ? ` · ${undoStack.length} more` : ''}`);
 }
 $('undo').addEventListener('click', undo);
-// the knob padlocks, all engines': how many are closed (the sequencer's two parts count as one), and UNLOCK ALL
-const lockCount = () => VOICE_SCHEMAS.flat().filter((e) => S.locks.has(e.par) && !/^SEQ_ON/.test(e.key)).length;
-function drawLocks() {
-  const n = lockCount();
-  $('lock-count').textContent = n ? `${n} LOCKED` : 'NONE LOCKED'; $('lock-none').disabled = !n;
-}
-$('lock-none').addEventListener('click', () => {
-  const n = lockCount(); S.locks.clear(); save(); drawFaders(); drawLocks();
-  detail(`<em>${n}</em> knob${n === 1 ? '' : 's'} unlocked: everything is open to the dice, RANDOM and ALTER again`);
-});
-
 // ---------------------------------------------------------------------------------------------------------------
 // the computer's keys: [ and ] (or the left and right arrows) step to the key before or after and play it, Space plays
 // it again, K a new sound, A alter, L lock, Z undo, 1-3 pick an engine, Cmd/Ctrl+C and V copy and paste
@@ -2700,7 +2677,7 @@ $('bl-key').addEventListener('click', () => {
   const vals = blendNow(), label = blFrom();
   randChange(() => {
     const now = keyPatch(sound, note).vals, ed = { _kit: label, ...Object.fromEntries(vals) };
-    ed[panPar(v)] = randPan(v); keepSends(ed, now, v); keepLocked(ed, now);
+    ed[panPar(v)] = randPan(v); keepSends(ed, now, v);
     S.keyEdits[sound][note] = ed; levelKey(sound, note, true);
   }, `${SOUNDS[sound].name} ${noteName(note)}: <em>${label}</em> (UNDO takes it back)`).then(() => { drawStrip(); play(sound, note, 100); });
 });
@@ -2826,7 +2803,7 @@ function putBucket(snd) {
   const skip = new Set([PAR.VOL1 + v, panPar(v)]), vals = toVoice(snd, v).filter(([p]) => !skip.has(p)), label = labelOf(snd);
   randChange(() => {
     const now = keyPatch(sound, note).vals, ed = { _kit: label, ...Object.fromEntries(vals) };
-    ed[panPar(v)] = randPan(v); keepSends(ed, now, v); keepLocked(ed, now);
+    ed[panPar(v)] = randPan(v); keepSends(ed, now, v);
     S.keyEdits[sound][note] = ed; levelKey(sound, note, true);
   }, `${SOUNDS[sound].name} ${noteName(note)}: <em>${snd.name}</em> from the bucket (${ldTable(snd).toUpperCase()}) (UNDO takes it back)`).then(() => { drawStrip(); play(sound, note, 100); });
 }
@@ -2834,7 +2811,7 @@ function openLoader(open) {
   $('loader').hidden = !open;
   if (open) { openMenu(false); openPresets(false); openSettings(false); openBlender(false); openFx(false); ldFill(); $('ld-list').focus(); ldMark(); }
 }
-// THIS KEY's type row (Johnny, 2026-11-20: "add buttons to load a random sound from drum1 ... hihat"): each button puts
+// the key's type buttons, after DICE in its row (Johnny, 2026-11-20: "add buttons to load a random sound from drum1 ... hihat"): each button puts
 // a random bucket sound of its type on the key, whole, like LOAD does; never the one the key already plays
 const RND_TYPES = LD_TYPES.slice(1), RND_LABEL = { 'drum 1': 'DRUM 1', 'drum 2': 'DRUM 2', 'drum 3': 'DRUM 3', snare: 'SNARE', cymbal: 'CYM', hihat: 'HIHAT' };
 $('keyrand').innerHTML = RND_TYPES.map((t) => `<button class="btn" data-t="${t}" title="A random ${t} from the sound bucket on this key (UNDO takes it back)">${RND_LABEL[t] || t.toUpperCase()}</button>`).join('');
@@ -2882,7 +2859,7 @@ function drawZones() {
 // the tempo: - and + by 1 (Shift: 10), double-click for 120. STEP SEQ, a synced echo and RETURN all follow it live
 function setBpm(v) { S.fx.tempo.bpm = clamp(Math.round(v), 40, 300); drawBpm(); sendFx(); }
 function drawBpm() { $('bpm').textContent = S.fx.tempo.bpm; }
-// MORPH TIME (beside the keyboard): a knob like the others, its 0..100 is 0..2 s on a square curve (fine at the short
+// GLIDE (was MORPH TIME; beside the keyboard in the PLAY band): a knob like the macros', its 0..100 is 0..2 s on a square curve (fine at the short
 // end), kept in the patch as S.fx.tempo.morph (ms) and sent with the effects
 // (function declarations: applyFx may draw it before this line has run)
 function morphMs(x) { return Math.round(2000 * (x / 100) ** 2); }
@@ -2891,10 +2868,10 @@ var morphKnob = null, morphReady = false; // (var: an early applyFx finds them u
 function drawMorph() {
   if (!morphReady) return;
   if (!morphKnob) {
-    morphKnob = gknob('', { max: 100, dflt: 0, show: (v) => morphText(morphMs(v)), get: () => Math.round(100 * Math.sqrt((S.fx.tempo.morph || 0) / 2000)),
+    morphKnob = gknob('key to key', { max: 100, dflt: 0, show: (v) => morphText(morphMs(v)), get: () => Math.round(100 * Math.sqrt((S.fx.tempo.morph || 0) / 2000)),
       set: (v) => { S.fx.tempo.morph = morphMs(v); sendFx(); } });
-    morphKnob.classList.add('mtknob'); morphKnob.querySelector('.knob').setAttribute('aria-label', 'Glide time, off to 2 seconds');
-    $('morphtime').append(morphKnob);
+    morphKnob.classList.add('mknob'); morphKnob.querySelector('.knob').setAttribute('aria-label', 'Glide time, off to 2 seconds');
+    $('morphtime').querySelector('.row').append(morphKnob);
   }
   morphKnob._draw(); // (its own draw: the editor's rebuild clears faderDraws)
 }
@@ -3033,11 +3010,11 @@ function setPhone() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// fit the screen to the window: the big screen is a fixed 16:8 panel, 1780 x 890 (Johnny, 2026-11-19: "make proportion
-// 16:8"), laid out at that size always and scaled to fit the window, up or down, and centred; the dark surround fills
+// fit the screen to the window: the big screen is a fixed panel, 1780 x 944, laid out at that size always and scaled
+// to fit the window, up or down, and centred; the dark surround fills
 // what's left, so it never reflows and nothing scrolls. (index.html does the same before the first paint)
 // ---------------------------------------------------------------------------------------------------------------
-const FIT_W = 1780, FIT_H = 1040; // (890 until the MACRO row: Johnny, 2026-11-20, "change the proportion of the device so they fit on comfortably")
+const FIT_W = 1780, FIT_H = 944; // (1040 while the macros had a row of their own; they share the keyboard's band now, a cell each)
 function fitScreen() {
   const g = window.lxrHost ? 0 : 16; // (the plugin's panel fills its window edge to edge: html.plugin drops the frame too)
   if (window.lxrHost) document.documentElement.classList.add('plugin');

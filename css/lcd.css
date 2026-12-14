@@ -14,12 +14,12 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { background: radial-gradient(120% 80% at 50% 0%, #2a2d28, #161815) fixed; padding: 8px; overflow: hidden; font-family: var(--font); color: var(--ink); }
-/* the stage holds the screen. On a laptop or desktop it is a fixed panel, 1780 x 1040 (16:8 until the MACRO row made it a row taller), that fitScreen (app/main.js)
+/* the stage holds the screen. On a laptop or desktop it is a fixed panel, 1780 x 944, that fitScreen (app/main.js)
    scales to fit the window and centres, the bezel's dark surround filling the rest; the layout inside never reflows.
-   The size rules below are container queries on the stage, not media queries, so they see 1780 x 1040 at any window
+   The size rules below are container queries on the stage, not media queries, so they see 1780 x 944 at any window
    size (and the phone's own size on a phone) */
 .stage { container-type: size; width: 100%; height: 100%; }
-html:not(.phone) .stage { position: absolute; left: 8px; top: 8px; width: 1780px; height: 1040px; transform-origin: 0 0; }
+html:not(.phone) .stage { position: absolute; left: 8px; top: 8px; width: 1780px; height: 944px; transform-origin: 0 0; }
 button { font: inherit; color: inherit; }
 /* the plugin: the panel fills the DAW's window edge to edge, no margin round it and no dark frame */
 html.plugin body { padding: 0; background: var(--panel); }
@@ -92,17 +92,6 @@ html:not(.phone) .topacts .btn { font-size: calc(19px * min(var(--fz), 1.15)); l
 .lowkey.knobsize .end { text-align: right; }
 .lowkey .btn.sm { min-width: 28px; min-height: 30px; font-size: calc(20px * var(--fz, 1)); }
 
-/* ---- the seven sounds ---- */
-.sounds { display: grid; grid-template-columns: auto repeat(3, 1fr) minmax(0, .75fr); gap: 8px; align-items: center; }
-.snd { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 38px; font-size: calc(21px * var(--fz, 1)); padding: 2px 8px; }
-.snd .ch { font-size: calc(16px * var(--fz, 1)); opacity: .7; }
-.snd i { position: absolute; left: 7px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border: 2px solid currentColor; border-radius: 1px; }
-.snd i.on { background: currentColor; }
-
-/* ---- body: the side column and the editor ---- */
-.body { display: grid; grid-template-columns: clamp(330px, 28vw, 420px) 1fr; gap: 16px; min-height: 0; }
-.side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-
 /* horizontal segmented bars (morph depths, amount, level) */
 .bars { display: grid; gap: 4px; }
 .hb { display: grid; grid-template-columns: 74px 1fr 64px; align-items: center; gap: 10px; font-size: calc(19px * var(--fz, 1)); }
@@ -113,8 +102,6 @@ html:not(.phone) .topacts .btn { font-size: calc(19px * min(var(--fz), 1.15)); l
 .htrack i { position: absolute; left: 0; top: 0; bottom: 0; width: round(down, calc(var(--f) * 100%), 8px);
   background: repeating-linear-gradient(to right, var(--ink) 0 var(--seg), transparent var(--seg) calc(var(--seg) + var(--gap)));
   filter: drop-shadow(2px 2.2px 0 rgb(var(--ink-rgb) / .17)); }
-
-.seed { font-weight: 400; font-size: calc(26px * var(--fz, 1)); letter-spacing: .14em; border: 2px solid var(--ink); padding: 0 8px; border-radius: 3px; min-width: 6.4em; text-align: center; }
 
 .randrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .randrow .btn { flex: 1 1 auto; padding: 3px 6px; }
@@ -127,7 +114,6 @@ html:not(.phone) .topacts .btn { font-size: calc(19px * min(var(--fz), 1.15)); l
 .chk input:focus-visible + i { outline: 2px dashed var(--ink); outline-offset: 2px; }
 
 /* ---- the editor ---- */
-.editor { display: grid; grid-template-rows: 1fr auto; gap: 10px; min-height: 0; min-width: 0; }
 .faders { display: flex; gap: 0; min-height: 0; border: 2px solid var(--ink); border-radius: 3px; padding: 10px 6px 8px; }
 .sect { display: flex; flex-direction: column; min-width: 0; flex: var(--n) 1 0; padding: 0 6px; }
 .sect + .sect { border-left: var(--rule); }
@@ -177,7 +163,7 @@ body.learning [data-learn] { outline: 2px dashed var(--ink); outline-offset: 2px
   .top { gap: 10px; }
   .logo { font-size: 30px; letter-spacing: .08em; }
   .hb { grid-template-columns: 64px 1fr 56px; font-size: calc(18px * var(--fz, 1)); }
-  .snd { font-size: calc(20px * var(--fz, 1)); min-height: 42px; }
+  
 }
 @container (max-height: 820px) {
   .screen { gap: 8px; }
@@ -214,62 +200,11 @@ body.learning [data-learn] { outline: 2px dashed var(--ink); outline-offset: 2px
 .menupanel h3:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
 .menupanel .randrow { margin-top: 6px; }
 
-/* ---- the key: the top of the hierarchy (key, then its engine, then its synth settings) ---- */
-.keyhead { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 18px; padding: 6px 12px;
-  border: 2px solid var(--ink); border-radius: 3px; min-width: 0; }
-.keyacts { display: flex; gap: 6px; align-items: center; }
-.keylock { display: flex; align-items: center; gap: 8px; min-width: 8.2em; min-height: 42px; font-size: calc(21px * var(--fz, 1)); }
-.keylock svg { width: 16px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; }
-.keylock[aria-pressed="false"] .shackle { transform: translate(5px, -2px); }
-.keylock[aria-pressed="true"] svg rect { fill: currentColor; }
-/* the strip: every key of the layout, grouped by engine */
-.keystrip { display: flex; gap: 10px; min-width: 0; justify-content: center; }
-.kgroup { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.kgroup .keys { display: flex; gap: 2px; }
-.k { position: relative; width: 22px; height: 34px; padding: 0; border: 2px solid var(--ink); border-radius: 2px; background: transparent; cursor: pointer; color: var(--ink); }
-.k.blk { background: rgb(var(--ink-rgb) / .3); }
-.k.own::after { content: ""; position: absolute; left: 50%; top: 4px; width: 6px; height: 6px; margin-left: -3px; background: var(--ink); }
-.k svg { display: none; position: absolute; left: 50%; top: 50%; width: 12px; height: 14px; margin: -8px 0 0 -6px; fill: currentColor; stroke: currentColor; stroke-width: 2.4; }
-.k svg path { fill: none; }
-.k.locked svg { display: block; }
-.k.sel { background: var(--ink); color: var(--panel); outline: 2px solid var(--ink); outline-offset: 2px; }
-.k:hover { background: var(--tint); }
-.k.sel:hover { background: var(--ink); }
-/* a locked key: everything but the piano keyboard shows locked (Johnny, 2026-11-20: "only the keyboard should be
-   unlocked"): the knobs and the SHOW and THIS KEY sections are hatched, dimmed and blocked; only LOCKED (L) still
-   answers, to unlock. The key's name and the keyboard stay as they are, so any key can be picked */
-.keylocked .keyhead .khsec:not(.khkey) { background: repeating-linear-gradient(135deg, rgb(var(--ink-rgb) / .1) 0 3px, transparent 3px 11px); }
-.keylocked .keyhead .khsec:not(.khkey) :is(h3:not(.morphtime h3), .keyrand, .fxtab, .dicebtn, .keyacts > :not(.keylock)) { opacity: .45; pointer-events: none; }
-.keylocked .keyhead .keylock[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); text-shadow: none; }
-.editor { position: relative; }
-.faders, .lockveil { grid-area: 1 / 1; }
-.lockveil { display: none; z-index: 2; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none;
-  background: repeating-linear-gradient(135deg, rgb(var(--ink-rgb) / .1) 0 3px, transparent 3px 11px); }
-.lockveil b { font-weight: 400; font-size: calc(34px * var(--fz, 1)); letter-spacing: .2em; background: var(--ink); color: var(--panel); padding: 2px 16px; text-shadow: none; }
-.lockveil span { background: var(--panel); padding: 0 8px; }
-.keylocked .lockveil { display: flex; }
-.keylocked .faders { opacity: .45; pointer-events: none; }
-@container (max-width: 1340px) {
-  .keyhead { gap: 12px; padding: 4px 10px; }
-  .k { width: 18px; height: 30px; }
-  .keystrip { gap: 6px; }
-}
 
 /* ---- the FX page ---- */
-.snd.fx { letter-spacing: .1em; }
 .faders .sect .row .vf { padding-bottom: 0; }
 
-/* ---- the side: the engine's level and its keys, one row each ---- */
-.body { grid-template-columns: clamp(300px, 24vw, 360px) 1fr; }
-
-/* the engine row: each engine button placed under its key group (alignEngines in app/main.js) */
-.sounds { position: relative; display: block; height: 38px; }
-.sounds .snd { position: absolute; top: 0; height: 38px; min-height: 0; padding: 2px 6px; gap: 6px; font-size: calc(20px * var(--fz, 1)); }
-.sounds .snd .ch { font-size: calc(15px * var(--fz, 1)); }
-@container (max-width: 1340px) { .sounds .snd { font-size: calc(18px * var(--fz, 1)); } .sounds .snd .ch { font-size: calc(13px * var(--fz, 1)); } }
-
 /* ---- body: the synth on the left, the FX on the right ---- */
-.body { grid-template-columns: 1fr auto; }
 .fxside { display: flex; flex-direction: column; gap: 4px; min-height: 0; border-left: var(--rule); padding-left: 14px; --kw: 62px; --ks: 42px; }
 .fxside h2 { margin-bottom: 2px; }
 .fxside .sect { padding: 6px 0 0; }
@@ -284,18 +219,10 @@ body.learning [data-learn] { outline: 2px dashed var(--ink); outline-offset: 2px
 
 /* ---- the left column (the key, its engine, its synth) beside the FX and master column, full height ---- */
 .screen { grid-template-rows: auto 1fr; }
-.main { display: grid; grid-template-columns: 1fr auto; gap: 16px; min-height: 0; min-width: 0; }
-.left { display: grid; grid-template-rows: auto auto 1fr; gap: 10px; min-height: 0; min-width: 0; }
-.keyhead { grid-template-columns: auto auto 1fr; grid-template-areas: "name info acts" "strip strip strip"; row-gap: 6px; }
-.keyacts { grid-area: acts; justify-self: end; } .keystrip { grid-area: strip; }
-.keyhead .keyacts .btn { padding-left: 8px; padding-right: 8px; }
-.keyhead .keylock { min-width: 7.4em; }
+ 
 .fxside { padding-top: 2px; }
 .faders { --kw: 68px; --ks: 44px; }
 .fxside { --kw: 56px; --ks: 38px; }
-.keyhead .keyacts { gap: 5px; }
-.keyhead .keyacts .btn { font-size: calc(17px * var(--fz, 1)); min-height: 30px; }
-.keyhead .keylock { min-width: 7em; min-height: 36px; font-size: calc(19px * var(--fz, 1)); }
 @container (max-width: 1340px) { .faders { --kw: 62px; --ks: 40px; } .fxside { --kw: 52px; --ks: 36px; } }
 
 .lowkey b.bpm { min-width: 3.2em; }
@@ -404,19 +331,7 @@ body.learning [data-learn] { outline: 2px dashed var(--ink); outline-offset: 2px
 .faders .sect.dice h3 { display: flex; align-items: center; gap: 6px; }
 .faders .sect.dice h3 span { overflow: hidden; text-overflow: ellipsis; }
 .faders .sect.dice h3 kbd { font: inherit; font-size: calc(13px * var(--fz, 1)); line-height: 1; padding: 1px 3px 0; border: 1px solid currentColor; border-radius: 2px; opacity: .55; letter-spacing: 0; }
-.dicebtn { margin: auto; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; width: calc(var(--ks) + 14px); height: calc(var(--ks) + 14px); flex: none; }
-.dicebtn .die { display: block; width: 100%; height: 100%; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 6px; }
-.dicebtn svg { display: block; width: 100%; height: 100%; }
-.dicebtn .pip { fill: var(--ink); opacity: .1; }
-.dicebtn .pip.on { opacity: 1; }
-.dicebtn:hover .die { background: var(--tint); }
-.dicebtn:active .die { background: var(--ink); }
-.dicebtn:active .pip { fill: var(--panel); }
-.dicebtn:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
-.dicebtn:disabled { opacity: .3; cursor: default; }
-.dicebtn.roll .die { animation: dice-roll .32s cubic-bezier(.25, .6, .3, 1); }
 @keyframes dice-roll { from { transform: rotate(-360deg) scale(.8); } 60% { transform: rotate(-40deg) scale(1.06); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .dicebtn.roll .die { animation: none; } }
 
 /* ---- PRESETS: the patch's name in the top bar, beside the logo; its menu opens under it, from the left ---- */
 .pbtn { display: flex; align-items: center; gap: 8px; max-width: 300px; }
@@ -518,20 +433,7 @@ html.phone .pv { position: relative; display: grid; grid-template-columns: repea
 .menupanel.settings .randrow .note { grid-column: 1 / -1; margin: 0; }
 
 /* ---- the merged voice: one engine's knobs fill the width; FX + MASTER is a tab of its own (Johnny, 2026-11-17) ---- */
-.main { grid-template-columns: 1fr; }
-.left { grid-template-rows: auto auto 1fr; }
-.left > .fxside { grid-row: 3; border-left: 0; padding: 8px 12px; border: var(--rule); min-height: 0; overflow: hidden; }
-.left > .fxside[hidden] { display: none; }
-.left > .editor[hidden] { display: none; }
-.sounds .fxtab { position: absolute; top: 0; right: 0; height: 38px; min-height: 0; padding: 2px 10px; gap: 6px; font-size: calc(20px * var(--fz, 1)); }
 .fxtab[aria-pressed="true"] { background: var(--ink); color: var(--panel); text-shadow: none; }
-@container (max-width: 1340px) { .sounds .fxtab { font-size: calc(18px * var(--fz, 1)); } }
-.sounds .fxtab kbd { margin-left: 6px; }
-/* FX + MASTER on the synth panel's own grid (Johnny, 2026-11-20: "fx + master should have the same grid as the main
-   page"): the tab is a .faders grid in the same place, 17 equal cells by 4 equal rows, one knob to a cell, so every
-   knob sits where a knob on the synth page sits, at the same size (KNOB SIZE and all). buildFx places the sections */
-.editor > .faders[hidden] { display: none; }
-.keylocked .fxgrid { opacity: 1; pointer-events: auto; }
 /* the multi-way switch boxes and the sidechain's meter move down with the knobs as they grow, so the names stay in line */
 html:not(.phone) .fxgrid .vf.vsw:not(:has(> .tog)) { --grow: max(0px, calc((var(--kd, 1.16) - 1.1) * var(--ks))); }
 html:not(.phone) .fxgrid .vf.vsw:not(:has(> .tog)) > .swb { transform: translateY(calc(var(--grow) / 2)); }
@@ -541,32 +443,11 @@ html:not(.phone) .fxgrid .vf.vsw:not(:has(> .tog)) > .lab { transform: translate
 /* ENGINES 4 to 6: the second drum, snare and metal, shaded like the first */
 .pad.e3 { background: rgb(var(--ink-rgb) / .2); }
 .pad.e4 { background: rgb(var(--ink-rgb) / .09); }
-.sounds .snd[hidden] { display: none; }
-/* a narrow engine button (5 or 6 engines): the name only, the LED above it */
-.sounds .snd.narrow { padding: 12px 2px 0; font-size: calc(17px * var(--fz, 1)); letter-spacing: 0; white-space: nowrap; }
-.sounds .snd.narrow .ch { display: none; }
-.sounds .snd.narrow i { left: 50%; top: 4px; margin: 0 0 0 -4px; width: 7px; height: 7px; border-width: 1.5px; }
 /* SCREEN COLOURS: each look a button in its own two colours, on the menu's three-column grid; then PANEL and TEXT */
 .menupanel.settings .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .menupanel.settings .btn.theme { background: var(--tp); color: var(--ti); border-color: var(--ti); text-shadow: none; padding: 3px 4px; }
 .menupanel.settings .btn.theme[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
 .menupanel.settings .lowkey.colour input, .menupanel.settings .lowkey.colour .btn { grid-column: 2 / 5; width: 100%; height: 34px; padding: 0 2px; border: 2px solid var(--ink); border-radius: 3px; background: transparent; cursor: pointer; }
-
-/* ---- the key row: the key strip (and the engine bar under it) starts under the key's engine info, on its column;
-   the dice and ALTER KEY are pictures in the key's row of buttons ---- */
-.keyhead { grid-template-areas: "name info acts" ". strip strip"; }
-.keystrip { justify-content: flex-start; }
-.keyacts .dicebtn { width: 36px; height: 36px; margin: 0; }
-.keyacts .iconbtn + .keylock { margin-left: 8px; }
-.keyacts .dicebtn .die { border-radius: 5px; }
-.keyacts .iconbtn { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 8px; }
-.keyacts .iconbtn svg { width: 26px; height: 22px; fill: var(--panel); stroke: currentColor; stroke-width: 2; }
-.keyacts .iconbtn:hover svg { fill: var(--tint); }
-.keyacts .iconbtn:active svg rect { fill: currentColor; }
-.keyacts .dicebtn:disabled { opacity: .35; cursor: default; }
-.keyacts .iconbtn kbd { margin-left: 0; }
-/* MAKE THIS KEY: under the key's buttons, two rows of six, right of the key strip */
-.keyhead { grid-template-columns: auto auto 1fr auto; grid-template-areas: "name info . acts" ". strip strip make"; }
 
 /* ---- a knob's modulation (right-click a knob): no text in the ring (Johnny, 2026-11-19); the
    range they swing it over as an arc outside the ring, a dot where they have it now; and the depths under the knob:
@@ -723,54 +604,6 @@ html:not(.phone) .top > .topacts { grid-column: 15 / 18; display: grid; grid-tem
 .topacts .menu > .btn, .topacts > .btn { width: 100%; padding-left: 4px; padding-right: 4px; display: flex; align-items: center; justify-content: center; }
 .topacts .btn kbd { margin-left: 6px; }
 
-/* the key panel: three sections with a heading each, ruled apart like the knob panel's */
-html:not(.phone) .left { grid-template-rows: auto 1fr; }
-html:not(.phone) .left > .fxside { grid-row: 2; }
-.keyhead { display: grid; grid-template-columns: repeat(17, minmax(0, 1fr)); grid-template-areas: none; gap: 0; padding: 4px 6px 8px; align-items: stretch; }
-.khsec { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 0 8px; min-width: 0; }
-.khsec + .khsec::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 0; border-left: var(--rule); }
-.khsec h3 { margin: 0; font-size: calc(18px * var(--fz, 1)); font-weight: 400; letter-spacing: .14em; color: var(--ink); white-space: nowrap; }
-.khsec h3 .dim { font-size: calc(15px * var(--fz, 1)); letter-spacing: .1em; margin-left: 6px; }
-.khkey { grid-column: 1 / 4; }
-.khact { grid-column: 13 / 18; }
-/* ENGINES: each engine's button over its keys, FX + MASTER at the section's end, on the buttons' line */
-.keyhead .sounds { position: static; display: flex; align-items: flex-start; gap: 12px; height: auto; }
-.keyhead .keystrip { display: flex; gap: 12px; justify-content: flex-start; flex: none; }
-.kgroup { gap: 6px; }
-.kgroup .snd { position: relative; left: auto; top: auto; width: 100%; height: 36px; min-height: 0; padding: 2px 6px; gap: 6px; font-size: calc(19px * var(--fz, 1)); }
-.kgroup .snd .ch { font-size: calc(14px * var(--fz, 1)); }
-.kgroup .snd.narrow { padding: 12px 2px 0; font-size: calc(16px * var(--fz, 1)); }
-.keyhead .sounds .fxtab { position: static; margin-left: auto; height: 36px; flex: none; }
-/* THIS KEY: its buttons on one line, MAKE's eleven types and ANY under them, two rows of six */
-.khact .keyacts { justify-self: auto; display: flex; gap: 6px; }
-.khact .keyacts .btn.sm { flex: 1 1 0; min-height: 36px; font-size: calc(17px * var(--fz, 1)); }
-.khact .keyacts .keylock { min-width: 0; flex: 0 0 auto; }
-
-/* ---- THIS KEY in menus (Johnny, 2026-11-19: "try and put these items into menus"): the dice, then KEY and MAKE, on
-   the five columns of the menu buttons above them (dice in the first, KEY over the next two, MAKE the last two) ---- */
-.khact .keyacts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
-.khact .keyacts .dicebtn { justify-self: start; grid-row: 1 / 3; }
-/* (Johnny, 2026-11-19: the KEY menu taken out into buttons in its zone, MAKE gone): the dice, then two rows over the
-   other four columns: ALTER and LOCK KEY two cells each, then COPY, PASTE and CLEAR (two cells) */
-.khact #alter-key { grid-column: 2 / 4; grid-row: 1; }
-.khact #lock-key { grid-column: 4 / 6; grid-row: 1; }
-.khact #copy-key { grid-column: 2 / 3; grid-row: 2; }
-.khact #paste-key { grid-column: 3 / 4; grid-row: 2; }
-.khact #clear-key { grid-column: 4 / 6; grid-row: 2; }
-.khact .keyacts > .btn { width: 100%; min-width: 0; min-height: 0; height: auto; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: calc(17px * var(--fz, 1)); }
-.khact .keyacts .iconbtn svg { width: 22px; height: 18px; }
-.khact .keyacts .iconbtn + .keylock { margin-left: 0; }
-.khact .keyacts .keylock svg { width: 13px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; }
-.khact .keyacts .keylock[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
-.khact .keyacts .keylock[aria-pressed="true"] svg rect { fill: currentColor; }
-/* the menus open under their buttons, from the right; inside them the buttons keep their own colours when the key is locked */
-.keyhead .menupanel { color: var(--ink); text-shadow: var(--shadow); text-align: left; }
-.keyhead .menupanel .randrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.keyhead .menupanel .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; }
-.keyhead .menupanel .keylock { min-width: 0; font-size: calc(19px * var(--fz, 1)); }
-.keyhead .menupanel .iconbtn svg { width: 24px; height: 20px; fill: var(--panel); stroke: currentColor; stroke-width: 2; }
-.keyhead .menupanel .randrow > .btn { width: 100%; }
-
 /* ---- a rocker switch in a knob's cell (vtoggle in app/main.js): a control with two settings, the same size as a
    knob, so the grid holds. O on its top end, I on its bottom end; ON has the I end pressed. This look fills the pressed
    half; css/grey.css draws a black KCD1-style rocker (and app/panel3d.js a 3D one). A modulated one shows its sources'
@@ -808,92 +641,15 @@ html:not(.phone) .faders .vf.big .knob.fslide svg { transform: none; }
 .knob.fslide .notch { stroke-width: 2.5; }
 html.phone .faders .vf.big .knob.fslide { height: 150px; margin: 8px 0; }
 
-/* ---- the keys as a piano, each engine a bracket over its keys with its name on it (Johnny, 2026-11-19: "have piano
-   keys with the engine as a square bracket kind of thing"); buildStrip places every key and bracket ---- */
-.keyhead .keystrip { position: relative; display: block; flex: none; height: 96px; --kselc: var(--ink); }
-.keyhead .kgroup { position: absolute; top: 0; height: 30px; display: flex; flex-direction: row; justify-content: center; align-items: flex-start; gap: 0; min-width: 0; }
-.keyhead .kgroup::before { content: ''; position: absolute; left: 0; right: 0; top: 13px; bottom: -2px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 2px 2px 0 0; }
-html .keyhead .kgroup .snd { position: relative; z-index: 1; width: auto; max-width: calc(100% - 16px); height: 26px; min-height: 0; padding: 0 10px 0 22px; gap: 6px; font-size: calc(17px * var(--fz, 1));
-  background: rgb(var(--panel-rgb)); box-shadow: none; overflow: hidden; }
-html .keyhead .kgroup .snd i { left: 7px; }
-html .keyhead .kgroup .snd .ch { font-size: calc(13px * var(--fz, 1)); }
-html .keyhead .kgroup .snd.narrow { padding: 0 6px; font-size: calc(15px * var(--fz, 1)); }
-html .keyhead .kgroup .snd.narrow .ch, html .keyhead .kgroup .snd.narrow i { display: none; }
-html .keyhead .kgroup .snd[aria-selected="true"] { background: var(--ink); color: rgb(var(--panel-rgb)); text-shadow: none; }
-.keyhead .kgroup:has(.snd[aria-selected="true"])::before { border-width: 3px; border-bottom: 0; }
-.keyhead .piano { position: absolute; left: 0; right: 0; top: 34px; height: 62px; }
-.keyhead .piano .k { position: absolute; top: 0; height: 62px; border: 2px solid var(--ink); border-radius: 0 0 4px 4px; background: transparent; outline: 0; }
-.keyhead .piano .k.blk { z-index: 2; height: 38px; background: var(--ink); border-radius: 0 0 3px 3px; }
-.keyhead .piano .k + .k:not(.blk) { margin-left: 0; }
-.keyhead .piano .k:not(.blk) { border-left-width: 1px; border-right-width: 1px; }
-.keyhead .piano .k:hover { background: var(--tint); }
-.keyhead .piano .k.blk:hover { background: rgb(var(--ink-rgb) / .8); }
-/* the key on screen, filled; a key that's sounding, lit for a moment */
-.keyhead .piano .k.sel { background: var(--kselc); outline: 0; }
-.keyhead .piano .k.blk.sel { background: rgb(var(--panel-rgb)); box-shadow: inset 0 0 0 4px var(--ink); }
-.keyhead .piano .k.hit:not(.sel) { background: rgb(var(--ink-rgb) / .35); }
-.keyhead .piano .k.blk.hit:not(.sel) { background: rgb(var(--ink-rgb) / .55); }
-/* its marks: a dot when edited by hand, a padlock when locked */
-.keyhead .piano .k.own::after { top: auto; bottom: 8px; background: currentColor; }
-.keyhead .piano .k { color: var(--ink); }
-.keyhead .piano .k.blk, .keyhead .piano .k.sel { color: rgb(var(--panel-rgb)); }
-.keyhead .piano .k.blk.sel { color: var(--ink); }
-.keyhead .piano .k svg { top: auto; bottom: 6px; margin-top: 0; }
-.keyhead .piano .k.locked::after { display: none; }
 /* a locked key: the panel inverts, the keyboard with it */
-
-/* KEY: the note and the sound it plays, no more (the bracket says the engine); a long name ends neatly, the full one
-   in its tooltip */
-.khkey #kh-num, .khkey #kh-engine { display: none; }
-
-/* ---- the keyboard on the left (Johnny, 2026-11-19: "try the keyboard to the left with the current key name above
-   it"): the key on screen and its sound on a line over the brackets and keys, the keyboard filling cells 1-10; SHOW
-   (FX + MASTER) in cells 11-12; THIS KEY stays under the menus, cells 13-18 ---- */
-.khkey { grid-column: 1 / 11; }
-.khview { grid-column: 11 / 13; }
-.khview .fxtab { position: static; width: 100%; height: 36px; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: calc(19px * var(--fz, 1)); }
-.keyhead .sounds { display: block; }
-.keyline { display: flex; align-items: baseline; gap: 14px; min-width: 0; height: 34px; }
-.keyline #kh-note { font-weight: 400; font-size: calc(34px * var(--fz, 1)); line-height: 1; letter-spacing: .06em; flex: none; }
-.keyline #kh-num, .keyline #kh-engine { display: none; }
-.keyline #kh-info { font-size: calc(19px * var(--fz, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; color: var(--muted); }
-/* FOLLOW KEY (Johnny, 2026-11-20): a small [x] box at the right of the key's name, like POST DISTORTION and FILTER IN.
-   It's in the KEY section, so a locked key leaves it working. No black pill on a click, no focus ring */
-.keyline .tick { margin-left: auto; flex: none; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: calc(16px * var(--fz, 1)); letter-spacing: .04em; white-space: pre; cursor: pointer; }
-.keyline .tick[aria-pressed="false"] { color: var(--muted); }
-.keyline .tick:focus, .keyline .tick:focus-visible { outline: none; }
-.keyhead .keystrip { height: 100px; }
-.keyhead .piano { top: 34px; height: 66px; }
-.keyhead .piano .k { height: 66px; }
-.keyhead .piano .k.blk { height: 40px; }
 
 /* ---- breathing room (Johnny, 2026-11-19: "give space around dials near the sides"): the knob panel, the key panel
    and the top bar all step in by the same 16px more on each side, so their 17 columns still line up and the dials
    at the edges sit clear of the border ---- */
 html:not(.phone) .faders { padding: 10px 22px 10px; }
-html:not(.phone) .keyhead { padding: 6px 22px 10px; }
 html:not(.phone) .top { padding: 0 24px; }
-/* SHOW and THIS KEY: their buttons as tall as the white keys and level with them, the section heading at the top, so
-   neither section is left half empty */
-.khview, .khact { justify-content: space-between; }
-.khview .fxtab { height: 66px; font-size: calc(20px * var(--fz, 1)); }
-.khact .keyacts { align-items: stretch; }
-.khact .keyacts .dicebtn { width: 66px; height: 66px; justify-self: start; }
-.khact .keyacts .dicebtn .die { border-radius: 8px; }
 
-/* ---- the key on screen, unmistakable (Johnny, 2026-11-19: "make the selected key more visible"): hatched in the ink
-   with a thick ink frame, never solid like a black key; a selected black key is the panel colour, hatched and framed;
-   and a bar under the keyboard marks it either way ---- */
-.keyhead .keystrip { height: 110px; }
-.keyhead .piano .k.sel, .keyhead .piano .k.blk.sel {
-  background: repeating-linear-gradient(135deg, rgb(var(--ink-rgb) / .55) 0 3px, rgb(var(--panel-rgb)) 3px 7px);
-  box-shadow: inset 0 0 0 4px var(--ink); border-color: var(--ink); color: var(--ink); z-index: 3; }
-.keyhead .piano .k.blk.sel { box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 2px rgb(var(--panel-rgb)); }
-.keyhead .piano .k.sel::before { content: ''; position: absolute; left: 2px; right: 2px; top: auto; bottom: auto; height: 6px; background: var(--ink);
-  border-radius: 1px; }
-.keyhead .piano .k.sel:not(.blk)::before { bottom: -12px; }
-.keyhead .piano .k.blk.sel::before { top: calc(66px + 6px); }
-.keyhead .piano .k.sel:not(.blk) { z-index: 1; } /* (the black keys still lie over it) */
+ /* (the black keys still lie over it) */
 
 /* SOUNDMAKER (was BLENDER, Johnny 2026-11-19): the longer name fills its top-bar cell, so its B key shows in the hover text only */
 #blend-btn kbd { display: none; }
@@ -932,7 +688,6 @@ html.look-grey .textmenu .mi { font-size: calc(18px * var(--fz, 1)); }
   box-shadow: 6px 7px 0 rgba(11, 12, 10, .35), 0 0 0 4000px rgb(var(--panel-rgb) / .55); }
 .fxbox > h3:first-child { margin: 0; padding: 6px 12px 6px 22px; background: var(--panel); border-bottom: var(--rule); }
 .fxbox > .faders { border-color: transparent; border-radius: 0; }
-.screen.fxopen .lockveil { display: none; }
 #fxside { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); } /* FX_COLS x FX_ROWS in app/main.js: the pop-up only as big as its controls */
 /* tidy FX (Johnny, 2026-11-20): the compressor's VU in its last two cells; OUTPUT's L and R peak bars standing up in the
    cell after LEVEL, lit from the bottom, the held peak over each and its name under it */
@@ -943,25 +698,11 @@ html.look-grey .textmenu .mi { font-size: calc(18px * var(--fz, 1)); }
 #fxside .meters output { font-size: calc(13px * var(--fz, 1)); min-width: 3.2em; text-align: center; }
 #fxside .meters .ch { font-size: calc(13px * var(--fz, 1)); }
 
-/* THIS KEY's type row (2026-11-20): a random bucket sound of each type, six buttons across the section over its buttons */
-.khact .keyrand { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.khact .keyrand .btn { min-width: 0; min-height: 0; height: 30px; padding: 0 2px; font-size: calc(15px * var(--fz, 1)); white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-html.phone .khact .keyrand { display: none; }
 #fxside .sect > h3 { display: flex; align-items: center; gap: 6px; height: 24px; flex: none; }
 #fxside .outm .clip { margin-left: auto; margin-right: 6px; }
 /* REVERB's tiny [x] POST DISTORTION box, at the right of its header */
 #fxside .tick { margin-left: auto; margin-right: 8px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: calc(13px * var(--fz, 1)); letter-spacing: 1px; white-space: pre; cursor: pointer; }
 #fxside .tick[aria-pressed="false"] { color: var(--muted); }
-
-/* MORPH TIME (top right of the keyboard, over FX + MASTER): a slider, off to 2 s. Not about a key, so a locked key
-   leaves it live */
-.morphtime { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.morphtime h3 { display: flex; justify-content: space-between; }
-/* a knob like the macros', centred in its two cells */
-.morphtime { flex: 1; }
-.morphtime .mtknob { flex: 1; justify-content: center; }
-.morphtime .mtknob .knob { width: 72px; height: 72px; }
-.morphtime .mtknob .lab { display: none; }
 
 /* FILTER IN (Johnny, 2026-11-20): three small [x] boxes, TONE, NOISE and CLICK, stacked in one cell, like REVERB's
    POST DISTORTION box */
@@ -972,30 +713,7 @@ html.phone .khact .keyrand { display: none; }
 .faders .vtick .tick:focus, .faders .vtick .tick:focus-visible { outline: none; } /* (no black pill or focus ring: a click just flips [ ] / [x]; Johnny) */
 .faders .sect.fin h3 { letter-spacing: .06em; padding: 0 4px 0 8px; text-overflow: clip; }
 
-/* ---- the MACRO knobs (Johnny, 2026-11-20): a row of eight across the top of the synth panel, on its 17 columns (two
-   cells each: a big knob, then what it moves; the last cell its name). The panel is a row taller for it (1780 x 1040),
-   so the synth grid's four rows keep their size: the macro row is one of them, a fifth ---- */
-/* above the keyboard, as they are above it in what they change (Johnny, 2026-11-20): every key of every engine */
-html:not(.phone) .left { grid-template-rows: 146px auto minmax(0, 1fr); }
-.left > .faders.macros { grid-template-rows: minmax(0, 1fr); min-height: 0; }
-.macros .sect.mac .row { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; align-items: center; }
-.macros .sect h3 { padding: 0 8px; }
-.macros .mname { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.macros .mname:hover { text-decoration: underline; }
-.macros .mcc { margin-left: .6em; opacity: .55; font-size: .85em; white-space: nowrap; }
-.macros .mcc.on { opacity: 1; animation: mccblink 1s steps(2) infinite; }
-@keyframes mccblink { 50% { opacity: .2; } }
-html:not(.phone) .macros .vf.mknob .knob { width: 72px; height: 72px; margin-top: 2px; }
-html:not(.phone) .macros .vf.mknob .knob svg { transform: scale(1.14); } /* (a big knob, as LEVEL's: inside the row, never over its name) */
-.macros .vf.mknob .lab { display: none; }
-.macros .mtargets { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 0 8px 0 2px; border: 0; background: none; color: var(--ink); font: inherit; font-size: calc(14px * var(--fz, 1)); text-align: left; cursor: pointer; }
-.macros .mtargets span { display: flex; justify-content: space-between; gap: 4px; white-space: nowrap; overflow: hidden; text-transform: uppercase; letter-spacing: .02em; }
-.macros .mtargets b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
-.macros .mtargets i { font-style: normal; font-variant-numeric: tabular-nums; }
-.macros .mtargets:hover b { text-decoration: underline; }
-.macros .sect.mac.off .vf { opacity: .42; }
-.macros .sect.mfill::before { display: block; }
-/* the targets pop-up: every knob that can be modulated, a depth either way from the middle (double-click: off) */
+/* a MACRO's targets pop-up: every knob that can be modulated, a depth either way from the middle (double-click: off) */
 .macbox { width: 980px; }
 .maclist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin-top: 10px; }
 .mdep { display: grid; grid-template-columns: 7.5em 1fr 3em; align-items: center; gap: 10px; font-size: calc(17px * var(--fz, 1)); }
@@ -1005,22 +723,6 @@ html:not(.phone) .macros .vf.mknob .knob svg { transform: scale(1.14); } /* (a b
 .mtrack { position: relative; height: 18px; cursor: ew-resize; touch-action: none; background: repeating-linear-gradient(90deg, var(--ghost) 0 4px, transparent 4px 6px); }
 .mtrack i { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 6px); }
 .mtrack b { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
-/* a locked key leaves the MACRO row live and clear: the macros aren't the key's (Johnny, 2026-11-20) */
-.keylocked .faders.macros { opacity: 1; pointer-events: auto; }
-/* the macros' SLEW: a small number box under MACROS, dragged up or down */
-.macros .mslew { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 14px; font-size: calc(15px * var(--fz, 1)); text-transform: uppercase; }
-.macros .mslew .lcdbox { min-width: 4.2em; justify-content: center; cursor: ns-resize; touch-action: none; user-select: none; }
-
-/* ---- THIS KEY tidied (Johnny, 2026-11-21: "make the buttons the same size, make the dice a simple button and
-   organise"): twelve plain buttons, all one size, on one six-column grid: the six types on the first row, then DICE,
-   ALTER, LOCK, COPY, PASTE and CLEAR under them, both rows at the foot of the section level with the white keys ---- */
-.khact { justify-content: flex-start; }
-.khact .keyrand { margin-top: auto; }
-.khact .keyrand, .khact .keyacts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: none; gap: 6px; align-items: stretch; }
-.khact .keyrand .btn, .khact .keyacts > .btn, .khact .keyacts .keylock {
-  grid-column: auto; grid-row: auto; width: 100%; min-width: 0; min-height: 0; height: 30px; margin: 0; padding: 0 2px;
-  font-size: calc(15px * var(--fz, 1)); white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.khact :is(#rand-key, #alter-key, #lock-key, #copy-key, #paste-key, #clear-key) { grid-column: auto; grid-row: auto; } /* (over the old per-id cells) */
 
 /* ---- FX + MASTER at the head of the key's own column (Johnny, 2026-11-21: "in this section", above the sends, "make the
    level into a dial"): the last column of the synth grid is the button in row 1, ECHO in row 2 under the FX SENDS
@@ -1031,3 +733,126 @@ html:not(.phone) .macros .vf.mknob .knob svg { transform: scale(1.14); } /* (a b
 .faders .sect.fxcell .fxtab kbd { margin-left: 0; }
 .faders .sect.lvl h3 { display: flex; align-items: center; padding: 0 6px; overflow: visible; }
 .faders .sect.lvl .auto { position: static; min-height: 20px; font-size: calc(14px * var(--fz, 1)); padding: 0 5px; line-height: 1; letter-spacing: 0; white-space: nowrap; }
+
+/* =====================================================================================================================
+   THE BIG SCREEN'S LAYOUT, top to bottom (simplified 2026-12-14; Johnny: "simplify without losing functionality, feel
+   free to move stuff about"). Three levels, all on the same 17 columns:
+     the top bar    the patch: its name, the MIDI lamp, PRESET, RANDOM, OPTIONS, UNDO
+     PLAY           what every key shares: the keyboard with a bracket per engine (cells 1-7), GLIDE (8), MACRO 1 to 8
+                    (9-16) and the macros' SLEW (17)
+     THE KEY        the key being edited: its name and FOLLOW KEY (cells 1-5) and its twelve buttons (6-17) on one line,
+                    then its knobs (four rows; the last column is the key's own: FX + MASTER, ECHO, REVERB, LEVEL)
+     the message line
+   ===================================================================================================================== */
+.main { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; min-height: 0; min-width: 0; }
+.editor { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; min-height: 0; min-width: 0; }
+
+/* ---- PLAY: one row of the knob grid's cells ---- */
+.faders.play { grid-template-rows: auto; padding-top: 6px; padding-bottom: 8px; overflow: visible; }
+.play .sect { --n: 1; padding-top: 2px; }
+.play .keys { grid-column: 1 / 8; justify-content: center; padding: 0 10px 0 8px; }
+.play .glide { grid-column: 8; }
+.play .macros { display: contents; }
+.play .sect h3 { padding: 0 6px 0 8px; }
+/* GLIDE, the macros and SLEW: the same big knob, whatever KNOB SIZE is (the band keeps its height) */
+html:not(.phone) .play .vf.mknob .knob { width: 72px; height: 72px; margin-top: 2px; }
+html:not(.phone) .play .vf.mknob .knob svg { transform: scale(1.14); }
+/* under each knob, what it acts on: GLIDE's and SLEW's captions, level with the macros' targets */
+html:not(.phone) .play .vf.mknob > .lab { transform: none; padding-top: 3px; font-size: calc(13px * var(--fz, 1)); letter-spacing: .02em; color: var(--muted); }
+.play .mac .vf.mknob > .lab { display: none; }
+/* a MACRO: its name (a click names it and picks its targets), its knob, then its targets; a MIDI CC by its value */
+.play .mname { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left;
+  cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.play .mname:hover { text-decoration: underline; }
+.play .mac .row { position: relative; }
+.play .mcc { position: absolute; right: 3px; top: 3px; font-size: calc(12px * var(--fz, 1)); text-transform: uppercase; opacity: .6; white-space: nowrap; }
+.play .mcc.on { opacity: 1; animation: mccblink 1s steps(2) infinite; }
+@keyframes mccblink { 50% { opacity: .2; } }
+.play .mtargets { display: flex; flex-direction: column; gap: 1px; width: 100%; min-height: 2.4em; padding: 3px 7px 0 8px; border: 0; background: none; color: var(--ink);
+  font: inherit; font-size: calc(13px * var(--fz, 1)); line-height: 1.15; text-align: left; cursor: pointer; }
+.play .mtargets span { display: flex; justify-content: space-between; gap: 4px; white-space: nowrap; overflow: hidden; text-transform: uppercase; letter-spacing: .02em; }
+.play .mtargets b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.play .mtargets i { font-style: normal; font-variant-numeric: tabular-nums; }
+.play .mtargets:hover b { text-decoration: underline; }
+.play .mac.off .vf { opacity: .42; }
+
+/* ---- the keyboard (Johnny, 2026-11-19: "have piano keys with the engine as a square bracket kind of thing"): white
+   keys side by side, black keys over their gaps, each engine a bracket over its keys with its name on it (a click
+   shows that engine). buildStrip (app/main.js) places every key and bracket ---- */
+.sounds { position: relative; }
+.keystrip { position: relative; --kh: 100px; height: calc(34px + var(--kh) + 14px); --kselc: var(--ink); }
+.kgroup { position: absolute; top: 0; height: 30px; display: flex; justify-content: center; align-items: flex-start; min-width: 0; }
+.kgroup::before { content: ''; position: absolute; left: 0; right: 0; top: 13px; bottom: -2px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 2px 2px 0 0; }
+.kgroup:has(.snd[aria-selected="true"])::before { border-width: 3px; border-bottom: 0; }
+.sounds .snd { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; max-width: calc(100% - 16px); height: 26px; min-height: 0;
+  padding: 0 10px 0 22px; font-size: calc(17px * var(--fz, 1)); overflow: hidden; }
+.sounds .kgroup .snd { background: rgb(var(--panel-rgb)); box-shadow: none; }
+.sounds .kgroup .snd[aria-selected="true"] { background: var(--ink); color: rgb(var(--panel-rgb)); text-shadow: none; }
+.sounds .snd[hidden] { display: none; }
+.snd i { position: absolute; left: 7px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border: 2px solid currentColor; border-radius: 1px; } /* its light: lit while it sounds */
+.snd i.on { background: currentColor; }
+.snd .ch { font-size: calc(13px * var(--fz, 1)); opacity: .7; }
+/* a narrow zone (5 or 6 engines): the name only */
+.sounds .snd.narrow { padding: 0 6px; font-size: calc(15px * var(--fz, 1)); }
+.snd.narrow .ch, .snd.narrow i { display: none; }
+.piano { position: absolute; left: 0; right: 0; top: 34px; height: var(--kh); }
+.piano .k { position: absolute; top: 0; height: var(--kh); padding: 0; border: 2px solid var(--ink); border-radius: 0 0 4px 4px; background: transparent; color: var(--ink); cursor: pointer; outline: 0; }
+.piano .k:not(.blk) { border-left-width: 1px; border-right-width: 1px; }
+.piano .k.blk { z-index: 2; height: calc(var(--kh) * .6); background: var(--ink); border-radius: 0 0 3px 3px; color: rgb(var(--panel-rgb)); }
+.piano .k:hover { background: var(--tint); }
+.piano .k.blk:hover { background: rgb(var(--ink-rgb) / .8); }
+/* a key that's sounding, lit for a moment */
+.piano .k.hit:not(.sel) { background: rgb(var(--ink-rgb) / .35); }
+.piano .k.blk.hit:not(.sel) { background: rgb(var(--ink-rgb) / .55); }
+/* its marks, at its foot: a dot when edited by hand, a padlock when locked */
+.piano .k.own::after { content: ''; position: absolute; left: 50%; bottom: 8px; width: 6px; height: 6px; margin-left: -3px; background: currentColor; }
+.piano .k svg { display: none; position: absolute; left: 50%; bottom: 6px; width: 12px; height: 14px; margin-left: -6px; fill: currentColor; stroke: currentColor; stroke-width: 2.4; }
+.piano .k svg path { fill: none; }
+.piano .k.locked svg { display: block; }
+.piano .k.locked::after { display: none; }
+/* the key on screen, unmistakable (Johnny, 2026-11-19: "make the selected key more visible"): hatched in the ink with a
+   thick ink frame, never solid like a black key, and a bar under the keyboard marks it either way */
+.piano .k.sel, .piano .k.blk.sel { background: repeating-linear-gradient(135deg, rgb(var(--ink-rgb) / .55) 0 3px, rgb(var(--panel-rgb)) 3px 7px);
+  box-shadow: inset 0 0 0 4px var(--ink); border-color: var(--ink); color: var(--ink); z-index: 3; }
+.piano .k.sel:not(.blk) { z-index: 1; } /* (the black keys still lie over it) */
+.piano .k.blk.sel { box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 2px rgb(var(--panel-rgb)); }
+.piano .k.sel::before { content: ''; position: absolute; left: 2px; right: 2px; height: 6px; background: var(--ink); border-radius: 1px; }
+.piano .k.sel:not(.blk)::before { bottom: -12px; }
+.piano .k.blk.sel::before { top: calc(var(--kh) + 6px); }
+
+/* ---- THE KEY: one box. Its bar (the key's name, FOLLOW KEY, then DICE, the six types, ALTER, LOCK, COPY, PASTE and
+   CLEAR, a cell each over the knobs' columns), then the knob grid ---- */
+.keypanel { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; border: 2px solid var(--ink); border-radius: 3px; }
+.keypanel > .faders, .keypanel > .lockveil { grid-area: 2 / 1; }
+.keypanel > .faders { border: 0; border-radius: 0; }
+.keybar { display: grid; grid-template-columns: repeat(17, minmax(0, 1fr)); align-items: center; margin: 0 22px; padding: 8px 0 7px; border-bottom: var(--rule); }
+/* the note and the sound it plays (the bracket says the engine); a long name ends neatly, the full one in its tooltip */
+.keyline { grid-column: 1 / 6; display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 0 14px 0 8px; }
+.keyline #kh-note { font-weight: 400; font-size: calc(30px * var(--fz, 1)); line-height: 1; letter-spacing: .06em; flex: none; }
+.keyline #kh-num, .keyline #kh-engine { display: none; }
+.keyline #kh-info { font-size: calc(19px * var(--fz, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; color: var(--muted); }
+/* FOLLOW KEY (Johnny, 2026-11-20): a small [x] box at the right of the key's name. No black pill on a click, no focus ring */
+.keyline .tick { margin-left: auto; flex: none; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: calc(16px * var(--fz, 1)); letter-spacing: .04em; white-space: pre; cursor: pointer; }
+.keyline .tick[aria-pressed="false"] { color: var(--muted); }
+.keyline .tick:focus, .keyline .tick:focus-visible { outline: none; }
+/* the key's twelve buttons, all one size (Johnny, 2026-11-21: "make the buttons the same size") */
+.keyacts { grid-column: 6 / 18; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.keyrand { display: contents; }
+.keyacts .btn { min-width: 0; min-height: 0; height: 30px; margin: 0 4px; padding: 0 2px; font-size: calc(15px * var(--fz, 1)); white-space: nowrap; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; }
+/* a rule between the buttons that deal the key a new sound (DICE and the six types) and the ones that act on the sound it has */
+.keyacts #alter-key { position: relative; overflow: visible; }
+.keyacts #alter-key::before { content: ''; position: absolute; left: -7px; top: -2px; bottom: -2px; border-left: var(--rule); }
+.keyacts .btn small { margin-left: 5px; font-size: calc(11px * var(--fz, 1)); letter-spacing: 0; opacity: .75; } /* (DICE: what it deals, when that isn't a bucket sound as it is) */
+
+/* ---- a locked key (Johnny, 2026-11-20: "only the keyboard should be unlocked"): THE KEY shows locked, its knobs
+   hatched, dimmed and blocked and its buttons dimmed; only LOCKED (L) still answers, to unlock. Its name stays clear,
+   and all of PLAY stays live (the keyboard, so any key can be picked; GLIDE and the macros aren't the key's) ---- */
+.lockveil { display: none; z-index: 2; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgb(var(--ink-rgb) / .1) 0 3px, transparent 3px 11px); }
+.lockveil b { font-weight: 400; font-size: calc(34px * var(--fz, 1)); letter-spacing: .2em; background: var(--ink); color: var(--panel); padding: 2px 16px; text-shadow: none; }
+.lockveil span { background: var(--panel); padding: 0 8px; }
+.keylocked .lockveil { display: flex; }
+.screen.fxopen .lockveil { display: none; }
+.keylocked #faders { opacity: .45; pointer-events: none; }
+.keylocked .keyacts .btn:not(.keylock) { opacity: .45; pointer-events: none; }
