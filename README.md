@@ -56,22 +56,25 @@ More in [plugin/README.md](plugin/README.md#windows).
 - **Every key has its own sound.** A zone starts with a different bucket sound of its type on every key (RANDOM in the
   RANDOM menu deals a fresh set); a key with nothing of its own plays the engine's base. (The auto-morph of earlier
   versions is gone: sound/morph.js is no longer used.)
-- **Layout, top down: the key, then its engine, then its synth settings.** The key header shows the key you last played
-  (or clicked on its strip of all 25 keys, which starts under the key's info, with the engine bar below it), its engine
-  and what it plays, with the **NEW SOUND** dice (K), **ALTER KEY** (A, a picture of three sliders), **LOCK KEY** (L), **COPY** / **PASTE** (Cmd+C / Cmd+V, Ctrl on a PC; onto another engine it maps by control name) and
-  **CLEAR**, and under them the **MAKE THIS KEY** buttons (kick, tom, perc, zap, snare, clap, rim, bell, hats, cymbal,
-  any), two rows of six. A locked key turns the header black and veils the knobs. Everything that randomises a
-  whole engine or all three (INIT PATCH, random, alter, level, the ALTER amount, AUTO LEVEL, the knob padlocks)
-  is in the **RANDOM** menu.
-- **MACROS**: eight big knobs in a row at the top, above the keyboard (they change every key), on the synth grid. Each one **adds to** the knobs it
+- **Layout, top down: the patch, what every key shares, then the key.** The top bar is the patch: its name and
+  presets, the **RANDOM** menu (everything that randomises a whole engine or all of them: NEW PATCH, random, alter,
+  the ALTER amount, where new sounds come from), **OPTIONS** and **UNDO**. Under it one band holds what every key
+  shares: the **keyboard** (all 25 keys, a bracket with the engine's name over each zone; click a key to pick and play
+  it), **GLIDE**, the eight **MACRO** knobs and their **SLEW**. The rest is the key you last played or clicked: one
+  line with its name and what it plays, **FOLLOW KEY**, and its twelve buttons, **DICE** (K, a new sound), **DRUM 1**,
+  **DRUM 2**, **DRUM 3**, **SNARE**, **CYM** and **HIHAT** (a random bucket sound of that type), **ALTER** (A),
+  **LOCK** (L), **COPY** / **PASTE** (Cmd+C / Cmd+V, Ctrl on a PC; onto another engine it maps by control name) and
+  **CLEAR**; then all of its knobs. A locked key veils its knobs and dims its buttons; the keyboard, GLIDE and the
+  macros stay live. Everything is on one grid of 17 columns, and the panel is 1780 x 944.
+- **MACROS**: eight big knobs beside the keyboard (they change every key), a cell each on the synth grid: its name, its knob, and under it what it moves. Each one **adds to** the knobs it
   targets, on every key of every engine, as the modulation sources do. At 0 nothing moves; turned up each target moves
   from where the key has it by up to its depth (either way). Click a macro's name or its list of targets for every knob that can be
   modulated, each with a depth either way (double-click: off), and a name of its own. They are MACRO 1 to MACRO 8 (a name of your own
   if you give one); as they come they move: coarse; decay and pitch decay; cutoff; reso; drive and filter drive; A gain
   and A freq; click volume and pitch amount; noise mix and colour. Kept in the patch and its presets; INIT PATCH leaves them. In the
   plugin they are the parameters **Macro 1** to **Macro 8**, so the DAW can automate and map them (with the window
-  shut too). SLEW (the number box under MACROS: drag up or down, double-click off) glides every macro to where it is
-  turned, up to 2 s, in the plugin too. The panel is 1780 x 1040, a row taller than it was, for them.
+  shut too). SLEW (the knob after MACRO 8; double-click: off) glides every macro to where it is
+  turned, up to 2 s, in the plugin too.
 - **FX and master** (the right-hand column, full height): the two send effects from Elixir Desktop (the firmware's
   delay as an echo, and its reverb, both returned at full level), then the **master**: everything, dry and FX returns, through the
   **distortion**, then a soft-knee compressor (threshold, ratio, attack, release, knee, makeup) with a
@@ -111,7 +114,7 @@ More in [plugin/README.md](plugin/README.md#windows).
   wheel, the trackpad and the arrow keys never change a control, nothing stays marked after a drag, so passing the pointer over one is safe). A control you
   change by hand on a key gets a **lit label**, a notch outside its ring shows where it was, and a **double-click puts
   it back**; the key header counts the edits ("Brownie snare · 2 edits") and the key gets a dot on the strip. The
-  small **padlock** at a knob's top right locks that control (faint: open, solid: locked; see KNOB PADLOCKS below). Plus-minus knobs (PAN, COARSE, FINE, the FM and mod frequencies,
+  Plus-minus knobs (PAN, COARSE, FINE, the FM and mod frequencies,
   the distortion's PREGAIN, BASS and TONE) have their centre at the top and light from there out to either side; PAN
   reads **L100 … C … R100**, with L and R at the ends of its ring. An edit changes only the last key
   pressed (or the key picked in the key list), always. **CLEAR** puts a key back to the engine's base sound.
@@ -131,8 +134,7 @@ More in [plugin/README.md](plugin/README.md#windows).
   echo send** (8 and 5 of the 25, which ones is random, a key can have both), the rest none. Locked keys and hand
   edits are replaced, so with locked keys it asks first (press again within four seconds). **BPM goes back to 120 and
   the echo, the reverb, the distortion, the compressor and the output level to their starting settings**; the
-  zone levels and the knob padlocks stay, and a knob with a closed padlock keeps its setting on every key (a locked
-  send keeps its keys' sends). The new patch gets a new name and is not saved yet. UNDO brings the old patch back:
+  zone levels stay. The new patch gets a new name and is not saved yet. UNDO brings the old patch back:
   locks, effects, tempo, name and all.
 - **PRESETS** (the patch's name, beside the logo): the whole patch under a name. A preset holds every key's sound,
   edits, lock and sends, the three engines' settings, the effects, the master and the BPM. **SAVE** keeps the
@@ -141,7 +143,7 @@ More in [plugin/README.md](plugin/README.md#windows).
   (UNDO takes the load back), **X** then **SURE?** deletes it. Type in the name box and press Enter to rename.
   Presets live in this browser (localStorage); **EXPORT** writes them all to one JSON file and **IMPORT** adds a
   file's presets to the list, so they can be backed up or moved to another computer. Keys are stored by their place
-  in the layout, so a preset loads the same wherever LOW KEY is. Not part of a preset: the knob padlocks, the BS2
+  in the layout, so a preset loads the same wherever LOW KEY is. Not part of a preset: the BS2
   knob map, LOW KEY and the RANDOM menu's settings.
 - **Auto names**: every new patch is named by jumbling real words: the start of one word, sometimes the middle of a
   second, and the end of another, joined where a vowel meets a consonant so the result can be said out loud (JONDALF,
@@ -158,13 +160,9 @@ More in [plugin/README.md](plugin/README.md#windows).
   uses it too). ALTER moves the knobs of the sound and leaves alone what a kit sound is built on (waveforms, FM mode,
   filter type, the LFO, velocity, sample rate), LEVEL and the sends; **WILD** lets it take a control outside the
   ranges drums usually sit in, and change those switches too. Locked keys stay. (RANDOM was called SCATTER.)
-- **KNOB PADLOCKS**: a knob with a closed padlock **keeps its setting on every key of its engine, whatever random
-  thing you press**: the dice, RANDOM, ALTER, ALTER KEY, ALTER ALL and NEW PATCH. The message line names
-  what was kept ("locked DECAY, CUTOFF kept"). Nothing is locked as it comes; **UNLOCK ALL** in the RANDOM menu opens
-  every padlock, and the menu counts the closed ones. Only your own hand, UNDO and loading a preset change a locked
-  knob. (Before, 17 knobs came locked, so NEW SOUND kept the old waveform and switches under a new sound's name, and
-  RANDOM (then SCATTER) and INIT PATCH ignored the padlocks.) New sounds always keep a key's sends, locked or not.
-- **NEW SOUND is the dice** in the key header's row of buttons, beside ALTER KEY. Press it, or K, and the key gets a different bucket sound of its engine; the dice
+- **Sends stay**: a new sound on a key always keeps the key's ECHO and REVERB sends. (The knob padlocks of earlier
+  versions are gone: lock a whole key with LOCK instead.)
+- **NEW SOUND is DICE**, the first of the key's row of buttons. Press it, or K, and the key gets a different bucket sound of its engine; the dice
   turns once and its face changes a few times, a third of a second (with reduced motion set, the face just changes).
 - **Auto level**: the kits' sounds are of very different loudness (the loudest drum is 50 dB above the quietest), so
   every sound a randomiser deals or alters (NEW SOUND, RANDOM, ALTER, ALTER KEY, a paste onto another engine) is
@@ -172,7 +170,7 @@ More in [plugin/README.md](plugin/README.md#windows).
   -11.5 dB, metal -16 dB** (the loudest 100 ms of a hit, K-weighted, below full scale). Those are the middle loudness of
   each engine's kit sounds, so a typical sound plays as it always did, loud ones come down and quiet ones come up
   (never past full scale, at most 12 dB up or 16 dB down). The trim is a gain of its own: the **LEVEL** knob and the
-  zone levels stay yours, and LEVEL's padlock has no say in it. The **AUTO** button at the head of the LEVEL cell
+  zone levels stay yours. The **AUTO** button at the head of the LEVEL cell
   shows the key's trim ("AUTO -3.5dB"); press it to measure the key as it plays now and level it again. **EVEN ALL** and **EVEN** (one engine) in
   OPTIONS > SETUP > LEVELS even out the keys you have now without changing their sounds. **AUTO LEVEL** beside them (on as
   it comes) switches the automatic part off: a newly dealt sound then plays as loud as its kit made it. Locked keys
@@ -185,8 +183,7 @@ More in [plugin/README.md](plugin/README.md#windows).
   goes further back; the status line says what it undid. The effects and the master aren't part of it; locked keys stay.
 - **Pan when randomising**: every randomiser that places a sound (NEW SOUND, RANDOM, NEW PATCH, ALTER,
   ALTER ALL, ALTER KEY, even WILD) keeps the **drum centred**, the **snare within 20% left or right** and puts the
-  **metal anywhere**, left to right. Set by hand, any pan goes anywhere; the padlock on the pan knob keeps it out of the
-  randomisers.
+  **metal anywhere**, left to right. Set by hand, any pan goes anywhere.
 - **On a phone** (held upright): a simple screen takes the big one's place, by itself. **25 pads**, one for each key,
   five to a row, lowest at the top left, shaded by engine (drum, snare, metal). A pad plays its key for as long as it
   is held, several fingers at once, and the pad pressed last is the one the buttons

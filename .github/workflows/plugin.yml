@@ -63,7 +63,7 @@ jobs:
           W="$(cygpath -m "$RUNNER_TEMP")/webview2"
           mkdir -p "$W/Microsoft.Web.WebView2.1.0.1901.177"
           curl -fsSL https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.1901.177 -o "$W/wv2.zip"
-          unzip -q "$W/wv2.zip" -d "$W/Microsoft.Web.WebView2.1.0.1901.177"
+          7z x -y -bso0 "$W/wv2.zip" -o"$W/Microsoft.Web.WebView2.1.0.1901.177"  # (7z, since the runner no longer has unzip)
           echo "WEBVIEW2=$W" >> "$GITHUB_ENV"
       - name: Configure
         run: cmake -B build/cmake -A x64 -DJUCE_WEBVIEW2_PACKAGE_LOCATION="$WEBVIEW2"

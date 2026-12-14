@@ -107,12 +107,12 @@ void seeThrough(juce::Component& browser) {
 }  // namespace
 
 LxrEditor::LxrEditor(LxrProcessor& p) : AudioProcessorEditor(&p), proc(p) {
-  // the page is a 1780 x 1040 panel (a row taller than 16:8 for the MACRO knobs) that scales itself to fit
+  // the page is a 1780 x 944 panel (FIT_W x FIT_H in app/main.js) that scales itself to fit: the window keeps that shape
   setOpaque(true);
   setResizable(true, true);
-  setResizeLimits(712, 416, 3560, 2080);
-  if (auto* c = getConstrainer()) c->setFixedAspectRatio(1780.0 / 1040.0);
-  setSize(1424, 832);
+  setResizeLimits(712, 378, 3560, 1888);
+  if (auto* c = getConstrainer()) c->setFixedAspectRatio(1780.0 / 944.0);
+  setSize(1424, 755);
   proc.takeMidi();  // (what the DAW played while the window was shut is old news for the page)
   // the page this copy had open last time, as it was, unless a project has been loaded since or another copy of the
   // plugin changed the shared settings (the LOOK, presets...): then a fresh one
